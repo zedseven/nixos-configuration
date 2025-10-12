@@ -7,6 +7,7 @@
     ./backups
     ./grub.nix
     ./zfs.nix
+    ./virtualisation.nix
     ./darlings.nix
     ./symlinks.nix
     ./qmk.nix

@@ -172,6 +172,7 @@ in {
     wireguard.enable = true;
     zfs.enable = true;
     qmk.enable = true;
+    virtualisation.enable = true;
   };
 
   networking = {
