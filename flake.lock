@@ -637,11 +637,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1776021388,
-        "narHash": "sha256-yfHCp9UPQ6hHjeVX+d47oCfIUSMWEa9syLu+P/xC55s=",
+        "lastModified": 1782060686,
+        "narHash": "sha256-lA6EttDyWbJ+oqCASDmuK7HsO0dmvufZjz0j+Cu+3AM=",
         "ref": "refs/heads/main",
-        "rev": "3c22bc71b179d2b3d87a2ffd61ddf4cc58524635",
-        "revCount": 36,
+        "rev": "935979f7d5b7691d1ad08959da3256fc7509b725",
+        "revCount": 37,
         "type": "git",
         "url": "file:///etc/website-ztdp"
       },
