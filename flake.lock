@@ -454,11 +454,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1727055405,
-        "narHash": "sha256-n/7pwOgq0UWgI0xCpIGBOOb6/KyvwuWvV5sqU604cfg=",
+        "lastModified": 1782063371,
+        "narHash": "sha256-xwVMbqdTQ7mOs9rUqc/v314frV3UhGZbCbXdPdg/YaY=",
         "owner": "zedseven",
         "repo": "radium",
-        "rev": "1f86101e98e275a477b5fd053482791c70242497",
+        "rev": "f8580c1649d4f249c0327601a5202561433fb759",
         "type": "github"
       },
       "original": {
