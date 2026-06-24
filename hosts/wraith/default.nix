@@ -49,6 +49,7 @@ in {
         "/home/${userInfo.username}/torrents/artifacts/"
         "/home/${userInfo.username}/git/nixpkgs"
       ];
+      maxAutomaticBackupCores = 2;
       passwordFile = config.age.secrets."restic-repository-password".path;
       rclone = {
         enable = true;

@@ -44,6 +44,15 @@ in {
       type = types.bool;
       default = false;
     };
+    maxAutomaticBackupCores = mkOption {
+      description = ''
+        The maximum number of cores for automatic backups to use. A value of 0 implies no limit.
+
+        See https://restic.readthedocs.io/en/stable/047_tuning_parameters.html for more information.
+      '';
+      type = types.ints.unsigned;
+      default = 0;
+    };
     maxRecursion = mkOption {
       description = "The maximum directory recursion allowed. A value of 0 implies no limit.";
       type = types.ints.unsigned;
@@ -145,6 +154,9 @@ in {
           + ''
             PATH="${cfg.rclone.package}/bin''${PATH:+:''${PATH}}"
           ''
+        )}
+        ${lib.optionalString (cfg.maxAutomaticBackupCores > 0) (
+          "export GOMAXPROCS=" + (builtins.toString cfg.maxAutomaticBackupCores)
         )}
 
         # Directories to Backup
