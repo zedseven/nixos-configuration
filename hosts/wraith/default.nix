@@ -130,7 +130,13 @@ in {
         enable = true;
         wrapDiscord = true;
       };
-      games.ndsplus.enable = true;
+      games = {
+        steam = {
+          enable = true;
+          wrapSteam = true;
+        };
+        ndsplus.enable = true;
+      };
       printing = {
         enable = true;
         drivers = ["hp"];
