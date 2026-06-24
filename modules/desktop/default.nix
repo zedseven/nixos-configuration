@@ -300,10 +300,6 @@ in {
           IdleActionSec = "1m";
         };
       };
-      mullvad-vpn = {
-        enable = true;
-        package = pkgs.mullvad-vpn;
-      };
 
       gnome.gnome-keyring.enable = true;
 
