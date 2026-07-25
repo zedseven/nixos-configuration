@@ -266,6 +266,7 @@ in {
             contextMenu.enable = true;
             disableWebgl = false;
             drm.enable = true;
+            firefoxSync = true;
           };
 
           extensions = {
