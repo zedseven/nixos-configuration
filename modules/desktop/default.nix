@@ -184,268 +184,298 @@ in {
     };
   };
 
-  config = lib.mkIf cfg.enable {
-    boot = {
-      initrd.systemd.enable = true;
-      kernelParams = [
-        "boot.shell_on_fail"
-        "quiet"
-        "splash"
-      ];
-      loader = {
-        grub = let
-          grubResolution = "1920x1080"; # Maximum mode supported, and at least it's 16:9
+  config = let
+    autorandrChange = (
+      pkgs.writeShellScriptBin "autorandr-change" ''
+        ${pkgs.autorandr}/bin/autorandr --change
+      ''
+    );
+    shutdownNow = (
+      pkgs.writeShellScriptBin "shutdown-now" ''
+        ${pkgs.systemd}/bin/shutdown -h now
+      ''
+    );
+    sshot = (
+      pkgs.writeShellScriptBin "sshot" ''
+        ${pkgs.flameshot}/bin/flameshot gui --path ~/pictures/screenshots
+      ''
+    );
+    wakeXDisplays = (
+      pkgs.writeShellScriptBin "wake-x-displays" ''
+        for SOCK in /tmp/.X11-unix/X*; do
+        	[[ -S "$SOCK" ]] || continue
+        	DISPLAY=":''${SOCK##*X}"
+        	xset -display "$DISPLAY" dpms force on
+        done
+      ''
+    );
+  in
+    lib.mkIf cfg.enable {
+      boot = {
+        initrd.systemd.enable = true;
+        kernelParams = [
+          "boot.shell_on_fail"
+          "quiet"
+          "splash"
+        ];
+        loader = {
+          grub = let
+            grubResolution = "1920x1080"; # Maximum mode supported, and at least it's 16:9
+          in {
+            gfxmodeBios = "${grubResolution}";
+            gfxmodeEfi = "${grubResolution}";
+            gfxpayloadBios = "keep";
+          };
+        };
+        plymouth = let
+          # https://github.com/adi1090x/plymouth-themes/blob/master/README.md
+          # Themes I like:
+          # - Angular Alt: https://raw.githubusercontent.com/adi1090x/files/master/plymouth-themes/previews/5.gif
+          # - Colourful Sliced: https://raw.githubusercontent.com/adi1090x/files/master/plymouth-themes/previews/15.gif
+          # - Cuts: https://raw.githubusercontent.com/adi1090x/files/master/plymouth-themes/previews/19.gif
+          # - Lone: https://raw.githubusercontent.com/adi1090x/files/master/plymouth-themes/previews/53.gif
+          # - Pixels: https://raw.githubusercontent.com/adi1090x/files/master/plymouth-themes/previews/59.gif
+          # - Rings 2: https://raw.githubusercontent.com/adi1090x/files/master/plymouth-themes/previews/63.gif
+          # - Sphere: https://raw.githubusercontent.com/adi1090x/files/master/plymouth-themes/previews/70.gif
+          theme = "lone";
         in {
-          gfxmodeBios = "${grubResolution}";
-          gfxmodeEfi = "${grubResolution}";
-          gfxpayloadBios = "keep";
-        };
-      };
-      plymouth = let
-        # https://github.com/adi1090x/plymouth-themes/blob/master/README.md
-        # Themes I like:
-        # - Angular Alt: https://raw.githubusercontent.com/adi1090x/files/master/plymouth-themes/previews/5.gif
-        # - Colourful Sliced: https://raw.githubusercontent.com/adi1090x/files/master/plymouth-themes/previews/15.gif
-        # - Cuts: https://raw.githubusercontent.com/adi1090x/files/master/plymouth-themes/previews/19.gif
-        # - Lone: https://raw.githubusercontent.com/adi1090x/files/master/plymouth-themes/previews/53.gif
-        # - Pixels: https://raw.githubusercontent.com/adi1090x/files/master/plymouth-themes/previews/59.gif
-        # - Rings 2: https://raw.githubusercontent.com/adi1090x/files/master/plymouth-themes/previews/63.gif
-        # - Sphere: https://raw.githubusercontent.com/adi1090x/files/master/plymouth-themes/previews/70.gif
-        theme = "lone";
-      in {
-        inherit (cfg.plymouth) enable;
+          inherit (cfg.plymouth) enable;
 
-        theme = lib.mkForce theme;
-        themePackages = [
-          (pkgs.adi1090x-plymouth-themes.override {
-            selected_themes = [theme];
-          })
-        ];
-      };
-    };
-
-    security = {
-      protectKernelImage = false; # To allow for hibernation
-      rtkit.enable = true; # Used by PipeWire to acquire realtime priority
-    };
-
-    services = {
-      xserver = {
-        enable = true;
-        windowManager.dwm.enable = true;
-        desktopManager.wallpaper.mode = "fill";
-        dpi = lib.mkDefault 96;
-        extraConfig = ''
-          # Security settings for `slock`
-          Section "ServerFlags"
-          	#Option "DontVTSwitch" "True"
-          	Option "DontZap"      "True"
-          EndSection
-        '';
-      };
-
-      libinput.enable = true;
-
-      pipewire = {
-        enable = true;
-        alsa = {
-          enable = true;
-          support32Bit = true;
-        };
-        pulse.enable = true;
-        jack.enable = true;
-      };
-
-      displayManager = {
-        defaultSession = "none+dwm";
-        autoLogin = {
-          enable = true;
-          user = userInfo.username;
-        };
-      };
-
-      autorandr = {
-        enable = true;
-        matchEdid = true;
-        profiles."home" = {
-          fingerprint = cfg.displays.fingerprints;
-
-          config =
-            builtins.mapAttrs (_: config: {
-              inherit
-                (config)
-                enable
-                crtc
-                primary
-                gamma
-                rotate
-                dpi
-                scale
-                ;
-
-              position = "${(builtins.toString config.positionX)}x${(builtins.toString config.positionY)}";
-              mode = "${(builtins.toString config.resolutionX)}x${(builtins.toString config.resolutionY)}";
-              rate = "${(builtins.toString config.rate)}.00";
+          theme = lib.mkForce theme;
+          themePackages = [
+            (pkgs.adi1090x-plymouth-themes.override {
+              selected_themes = [theme];
             })
-            cfg.displays.config;
+          ];
         };
       };
 
-      pcscd.enable = true;
-      logind = {
-        settings.Login = {
-          HandleLidSwitch = "hybrid-sleep";
-          HandlePowerKey = "hybrid-sleep";
-          IdleAction = "hybrid-sleep";
-          IdleActionSec = "1m";
+      security = {
+        protectKernelImage = false; # To allow for hibernation
+        rtkit.enable = true; # Used by PipeWire to acquire realtime priority
+      };
+
+      services = {
+        xserver = {
+          enable = true;
+          windowManager.dwm.enable = true;
+          desktopManager.wallpaper.mode = "fill";
+          dpi = lib.mkDefault 96;
+          extraConfig = ''
+            # Security settings for `slock`
+            Section "ServerFlags"
+            	#Option "DontVTSwitch" "True"
+            	Option "DontZap"      "True"
+            EndSection
+          '';
         };
-      };
 
-      gnome.gnome-keyring.enable = true;
+        libinput.enable = true;
 
-      openssh.settings.X11Forwarding = true;
-    };
+        pipewire = {
+          enable = true;
+          alsa = {
+            enable = true;
+            support32Bit = true;
+          };
+          pulse.enable = true;
+          jack.enable = true;
+        };
 
-    hardware.graphics = {
-      enable = true;
-      enable32Bit = true;
-    };
+        displayManager = {
+          defaultSession = "none+dwm";
+          autoLogin = {
+            enable = true;
+            user = userInfo.username;
+          };
+        };
 
-    programs = {
-      gnupg.agent = {
-        enable = true;
-        enableSSHSupport = true;
-      };
-      dconf.enable = lib.mkDefault config.home-manager.users.${userInfo.username}.gtk.enable; # https://github.com/nix-community/home-manager/issues/3113
-      slock.enable = true;
-      xss-lock = {
-        enable = true;
-        lockerCommand = "${config.security.wrapperDir}/slock -c";
-      };
-    };
+        autorandr = {
+          enable = true;
+          matchEdid = true;
+          profiles."home" = {
+            fingerprint = cfg.displays.fingerprints;
 
-    systemd.sleep.settings.Sleep = {
-      AllowHibernation = "yes";
-      HibernateMode = "platform shutdown";
-      HibernateState = "disk";
-      HybridSleepMode = "suspend platform shutdown";
-      HybridSleepState = "disk";
-    };
-
-    # To allow file sharing over HTTP via `miniserve`, and development testing
-    networking.firewall.allowedTCPPorts = [
-      8000
-      8080
-    ];
-
-    fonts.packages = with pkgs;
-      [intel-one-mono]
-      ++ (builtins.attrValues {inherit (inputs.self.packages.${system}) dank-mono pragmatapro;});
-
-    # Add the UI programs enabled through this module as high-priority programs
-    custom.desktop.suckless.dwm.highPriorityPrograms = [
-      "autorandr-change"
-      "firefox"
-      "keepass"
-      "mullvad-vpn"
-      "obsidian"
-      "reboot"
-      "shutdown-now"
-      "slock"
-      "sshot"
-      "xrandr-auto"
-    ];
-
-    programs.schizofox.enable = true; # The rest is configured with the user settings
-
-    users.users.${userInfo.username} = {
-      extraGroups = [
-        "audio"
-        "video"
-      ];
-      packages = with pkgs;
-        [
-          inputs.self.packages.${system}.breeze
-          dmenu
-          flameshot # For taking screenshots
-          (keepass.override {
-            plugins =
-              [
-                keepass-keepassrpc
-                keepass-keetraytotp
-              ]
-              ++ (builtins.attrValues {
+            config =
+              builtins.mapAttrs (_: config: {
                 inherit
-                  (inputs.self.legacyPackages.${system}.keepassPlugins)
-                  hibp-offline-check
-                  keetheme
-                  patternpass
-                  yet-another-favicon-downloader
+                  (config)
+                  enable
+                  crtc
+                  primary
+                  gamma
+                  rotate
+                  dpi
+                  scale
                   ;
-              });
-          })
-          miniserve # For sharing files on the network easily
-          mpv # Media player
-          obsidian # Notetaking app
-          pulseaudio # To get `pactl` despite using PipeWire
-          seahorse # For GPG keystore management
-          slstatus
-          st
-        ]
-        ++ [
-          (pkgs.writeShellScriptBin "shutdown-now" ''
-            ${pkgs.systemd}/bin/shutdown -h now
-          '')
-          (pkgs.writeShellScriptBin "autorandr-change" ''
-            ${pkgs.autorandr}/bin/autorandr --change
-          '')
-          (pkgs.writeShellScriptBin "xrandr-auto" ''
-            ${pkgs.xrandr}/bin/xrandr --auto
-          '')
-          (pkgs.writeShellScriptBin "sshot" ''
-            ${pkgs.flameshot}/bin/flameshot gui --path ~/pictures/screenshots
-          '')
+
+                position = "${(builtins.toString config.positionX)}x${(builtins.toString config.positionY)}";
+                mode = "${(builtins.toString config.resolutionX)}x${(builtins.toString config.resolutionY)}";
+                rate = "${(builtins.toString config.rate)}.00";
+              })
+              cfg.displays.config;
+          };
+        };
+
+        pcscd.enable = true;
+        logind = {
+          settings.Login = {
+            HandleLidSwitch = "hybrid-sleep";
+            HandlePowerKey = "hybrid-sleep";
+            IdleAction = "hybrid-sleep";
+            IdleActionSec = "1m";
+          };
+        };
+
+        gnome.gnome-keyring.enable = true;
+
+        openssh.settings.X11Forwarding = true;
+      };
+
+      hardware.graphics = {
+        enable = true;
+        enable32Bit = true;
+      };
+
+      programs = {
+        gnupg.agent = {
+          enable = true;
+          enableSSHSupport = true;
+        };
+        dconf.enable = lib.mkDefault config.home-manager.users.${userInfo.username}.gtk.enable; # https://github.com/nix-community/home-manager/issues/3113
+        slock.enable = true;
+        xss-lock = {
+          enable = true;
+          lockerCommand = "${config.security.wrapperDir}/slock -c";
+        };
+      };
+
+      systemd = {
+        sleep.settings.Sleep = {
+          AllowHibernation = "yes";
+          HibernateMode = "platform shutdown";
+          HibernateState = "disk";
+          HybridSleepMode = "suspend platform shutdown";
+          HybridSleepState = "disk";
+        };
+
+        user.services.wake-x-displays = {
+          description = "Turn on X displays at session startup";
+          wantedBy = ["graphical-session.target"];
+          after = ["graphical-session.target"];
+          serviceConfig = {
+            Type = "oneshot";
+            ExecStart = "${wakeXDisplays}/bin/wake-x-displays; ${autorandrChange}/bin/autorandr-change";
+          };
+        };
+      };
+
+      # To allow file sharing over HTTP via `miniserve`, and development testing
+      networking.firewall.allowedTCPPorts = [
+        8000
+        8080
+      ];
+
+      fonts.packages = with pkgs;
+        [intel-one-mono]
+        ++ (builtins.attrValues {inherit (inputs.self.packages.${system}) dank-mono pragmatapro;});
+
+      # Add the UI programs enabled through this module as high-priority programs
+      custom.desktop.suckless.dwm.highPriorityPrograms = [
+        "autorandr-change"
+        "firefox"
+        "keepass"
+        "mullvad-vpn"
+        "obsidian"
+        "reboot"
+        "shutdown-now"
+        "slock"
+        "sshot"
+        "wake-x-displays"
+      ];
+
+      programs.schizofox.enable = true; # The rest is configured with the user settings
+
+      users.users.${userInfo.username} = {
+        extraGroups = [
+          "audio"
+          "video"
         ];
-    };
-
-    home-manager.users.${userInfo.username} = {
-      xsession = {
-        enable = true;
-        # These use the entries from `pkgs` despite existing as custom packages because
-        # the ones in `pkgs` are overridden with the configuration for the system
-        profileExtra =
-          ''
-            ${pkgs.slstatus}/bin/slstatus &
-          ''
-          # If there's no full-disk encryption, launch `slock` on startup
-          + (lib.optionalString (builtins.length (builtins.attrNames config.boot.initrd.luks.devices) == 0) ''
-            ${config.security.wrapperDir}/slock &
-          '');
+        packages = with pkgs;
+          [
+            inputs.self.packages.${system}.breeze
+            dmenu
+            flameshot # For taking screenshots
+            (keepass.override {
+              plugins =
+                [
+                  keepass-keepassrpc
+                  keepass-keetraytotp
+                ]
+                ++ (builtins.attrValues {
+                  inherit
+                    (inputs.self.legacyPackages.${system}.keepassPlugins)
+                    hibp-offline-check
+                    keetheme
+                    patternpass
+                    yet-another-favicon-downloader
+                    ;
+                });
+            })
+            miniserve # For sharing files on the network easily
+            mpv # Media player
+            obsidian # Notetaking app
+            pulseaudio # To get `pactl` despite using PipeWire
+            seahorse # For GPG keystore management
+            slstatus
+            st
+          ]
+          ++ [
+            autorandrChange
+            shutdownNow
+            sshot
+            wakeXDisplays
+          ];
       };
 
-      # Required so that cursor settings are applied for GTK applications
-      gtk.enable = true;
+      home-manager.users.${userInfo.username} = {
+        xsession = {
+          enable = true;
+          # These use the entries from `pkgs` despite existing as custom packages because
+          # the ones in `pkgs` are overridden with the configuration for the system
+          profileExtra =
+            ''
+              ${pkgs.slstatus}/bin/slstatus &
+            ''
+            # If there's no full-disk encryption, launch `slock` on startup
+            + (lib.optionalString (builtins.length (builtins.attrNames config.boot.initrd.luks.devices) == 0) ''
+              ${config.security.wrapperDir}/slock &
+            '');
+        };
 
-      home.pointerCursor = {
-        name = "phinger-cursors-light";
-        package = pkgs.phinger-cursors;
-        size = lib.mkDefault 32;
-        x11.enable = true;
+        # Required so that cursor settings are applied for GTK applications
         gtk.enable = true;
-      };
 
-      xresources.properties = lib.mkDefault {"Xft.dpi" = 96;};
+        home.pointerCursor = {
+          name = "phinger-cursors-light";
+          package = pkgs.phinger-cursors;
+          size = lib.mkDefault 32;
+          x11.enable = true;
+          gtk.enable = true;
+        };
 
-      services.sxhkd = {
-        enable = true;
-        keybindings = {
-          "XF86AudioRaiseVolume" = "${pkgs.pulseaudio}/bin/pactl set-sink-volume @DEFAULT_SINK@ +2%";
-          "XF86AudioLowerVolume" = "${pkgs.pulseaudio}/bin/pactl set-sink-volume @DEFAULT_SINK@ -2%";
-          "XF86AudioMute" = "${pkgs.pulseaudio}/bin/pactl set-sink-mute @DEFAULT_SINK@ toggle";
-          "XF86MonBrightnessUp" = "${pkgs.brightnessctl}/bin/brightnessctl set 5%+";
-          "XF86MonBrightnessDown" = "${pkgs.brightnessctl}/bin/brightnessctl set 5%-";
+        xresources.properties = lib.mkDefault {"Xft.dpi" = 96;};
+
+        services.sxhkd = {
+          enable = true;
+          keybindings = {
+            "XF86AudioRaiseVolume" = "${pkgs.pulseaudio}/bin/pactl set-sink-volume @DEFAULT_SINK@ +2%";
+            "XF86AudioLowerVolume" = "${pkgs.pulseaudio}/bin/pactl set-sink-volume @DEFAULT_SINK@ -2%";
+            "XF86AudioMute" = "${pkgs.pulseaudio}/bin/pactl set-sink-mute @DEFAULT_SINK@ toggle";
+            "XF86MonBrightnessUp" = "${pkgs.brightnessctl}/bin/brightnessctl set 5%+";
+            "XF86MonBrightnessDown" = "${pkgs.brightnessctl}/bin/brightnessctl set 5%-";
+          };
         };
       };
     };
-  };
 }
