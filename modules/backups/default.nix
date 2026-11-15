@@ -284,6 +284,7 @@ in {
                 enable = true;
                 description = "run-backup";
                 serviceConfig = {
+                  Type = "oneshot";
                   User = cfg.scheduled.serviceUser;
                   ExecStart = "${runBackup}/bin/run-backup";
                 };
