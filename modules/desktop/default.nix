@@ -364,9 +364,15 @@ in {
           description = "Turn on X displays at session startup";
           wantedBy = ["graphical-session.target"];
           after = ["graphical-session.target"];
-          serviceConfig = {
+          serviceConfig = let
+            wakeXDisplaysService = pkgs.writeShellScript "wake-x-displays-service" ''
+              ${wakeXDisplays}/bin/wake-x-displays
+              ${pkgs.coreutils}/bin/sleep 0.5
+              ${autorandrChange}/bin/autorandr-change
+            '';
+          in {
             Type = "oneshot";
-            ExecStart = "${wakeXDisplays}/bin/wake-x-displays; sleep 0.5; ${autorandrChange}/bin/autorandr-change";
+            ExecStart = "${wakeXDisplaysService}";
           };
         };
       };
