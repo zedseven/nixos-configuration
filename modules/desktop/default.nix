@@ -263,6 +263,7 @@ in {
           dpi = lib.mkDefault 96;
           extraConfig = ''
             # Security settings for `slock`
+            # https://man.archlinux.org/man/slock.1.en#SECURITY_CONSIDERATIONS
             Section "ServerFlags"
             	#Option "DontVTSwitch" "True"
             	Option "DontZap"      "True"
@@ -365,7 +366,7 @@ in {
           after = ["graphical-session.target"];
           serviceConfig = {
             Type = "oneshot";
-            ExecStart = "${wakeXDisplays}/bin/wake-x-displays; ${autorandrChange}/bin/autorandr-change";
+            ExecStart = "${wakeXDisplays}/bin/wake-x-displays; sleep 0.5; ${autorandrChange}/bin/autorandr-change";
           };
         };
       };
