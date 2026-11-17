@@ -185,10 +185,19 @@ in {
   };
 
   config = let
+    forAllDisplays = command: ''
+      for SOCK in /tmp/.X11-unix/X*; do
+        [[ -S "$SOCK" ]] || continue
+        export DISPLAY=":''${SOCK##*X}"
+
+        ${command}
+      done
+    '';
+
     autorandrChange = (
-      pkgs.writeShellScriptBin "autorandr-change" ''
-        ${pkgs.autorandr}/bin/autorandr --change
-      ''
+      pkgs.writeShellScriptBin "autorandr-change" (
+        forAllDisplays "${pkgs.autorandr}/bin/autorandr --change"
+      )
     );
     shutdownNow = (
       pkgs.writeShellScriptBin "shutdown-now" ''
@@ -197,17 +206,13 @@ in {
     );
     sshot = (
       pkgs.writeShellScriptBin "sshot" ''
-        ${pkgs.flameshot}/bin/flameshot gui --path ~/pictures/screenshots
+        ${pkgs.flameshot}/bin/flameshot gui --path /home/${userInfo.username}/pictures/screenshots
       ''
     );
     wakeXDisplays = (
-      pkgs.writeShellScriptBin "wake-x-displays" ''
-        for SOCK in /tmp/.X11-unix/X*; do
-        	[[ -S "$SOCK" ]] || continue
-        	DISPLAY=":''${SOCK##*X}"
-        	xset -display "$DISPLAY" dpms force on
-        done
-      ''
+      pkgs.writeShellScriptBin "wake-x-displays" (
+        forAllDisplays "${pkgs.xset}/bin/xset -display \"$DISPLAY\" dpms force on"
+      )
     );
   in
     lib.mkIf cfg.enable {
@@ -351,7 +356,13 @@ in {
         };
       };
 
-      systemd = {
+      systemd = let
+        wakeXDisplaysService = pkgs.writeShellScript "wake-x-displays-service" ''
+          ${wakeXDisplays}/bin/wake-x-displays
+          ${pkgs.coreutils}/bin/sleep 0.5
+          ${autorandrChange}/bin/autorandr-change
+        '';
+      in {
         sleep.settings.Sleep = {
           AllowHibernation = "yes";
           HibernateMode = "platform shutdown";
@@ -360,17 +371,36 @@ in {
           HybridSleepState = "disk";
         };
 
-        user.services.wake-x-displays = {
+        services.wake-x-displays-resume = let
+          targets = [
+            "suspend.target"
+            "hibernate.target"
+            "hybrid-sleep.target"
+            "suspend-then-hibernate.target"
+          ];
+        in {
+          description = "Turn on X displays after resume";
+          wantedBy = targets;
+          before = targets;
+          environment = {
+            XAUTHORITY = "/home/${userInfo.username}/.Xauthority";
+          };
+          serviceConfig = {
+            Type = "oneshot";
+            RemainAfterExit = true;
+            User = userInfo.username;
+            ExecStart = "${pkgs.coreutils}/bin/true";
+            ExecStop = "${wakeXDisplaysService}";
+          };
+        };
+
+        user.services.wake-x-displays-startup = let
+          targets = ["graphical-session.target"];
+        in {
           description = "Turn on X displays at session startup";
-          wantedBy = ["graphical-session.target"];
-          after = ["graphical-session.target"];
-          serviceConfig = let
-            wakeXDisplaysService = pkgs.writeShellScript "wake-x-displays-service" ''
-              ${wakeXDisplays}/bin/wake-x-displays
-              ${pkgs.coreutils}/bin/sleep 0.5
-              ${autorandrChange}/bin/autorandr-change
-            '';
-          in {
+          wantedBy = targets;
+          after = targets;
+          serviceConfig = {
             Type = "oneshot";
             ExecStart = "${wakeXDisplaysService}";
           };
