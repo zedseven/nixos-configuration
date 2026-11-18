@@ -26,7 +26,6 @@ in {
       "/var/lib/alsa"
       "/var/lib/bluetooth"
       "/var/lib/cups"
-      "/var/lib/libvirt"
       "/var/lib/nixos"
       "/var/log"
     ];
