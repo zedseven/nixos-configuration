@@ -54,6 +54,8 @@ in {
           extraGroups = [
             "wheel" # Enable `sudo`
           ];
+          autoSubUidGidRange = true; # Required for rootless containers
+
           # CLI packages
           packages = with pkgs; [
             inputs.self.packages.${system}.neovim
