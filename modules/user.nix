@@ -332,11 +332,17 @@ in {
             fish.shellAbbrs = {
               alejandra = "purefmt";
               b = "bat";
-              batw = "bat (which )";
+              batw = {
+                expansion = "bat (which %)";
+                setCursor = true;
+              };
               bm = "batman";
               c = "cargo";
               cat = "bat";
-              catw = "bat (which )";
+              catw = {
+                expansion = "bat (which %)";
+                setCursor = true;
+              };
               cb = "cargo build";
               cbr = "cargo build --release";
               cc = "cargo clippy";
