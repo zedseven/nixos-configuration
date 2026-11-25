@@ -185,6 +185,9 @@ in {
   };
 
   config = let
+    unftpControlPort = 2121;
+    unftpDataPort = 2122;
+
     forAllDisplays = command: ''
       for SOCK in /tmp/.X11-unix/X*; do
         [[ -S "$SOCK" ]] || continue
@@ -199,6 +202,12 @@ in {
         forAllDisplays "${pkgs.autorandr}/bin/autorandr --change"
       )
     );
+    serveCameraExportsDir = pkgs.writeShellScriptBin "serve-camera-exports-dir" ''
+      ${pkgs.unftp}/bin/unftp -v --auth-type anonymous --bind-address 0.0.0.0:${(builtins.toString unftpControlPort)} --passive-ports ${(builtins.toString unftpDataPort)}-${(builtins.toString unftpDataPort)} --root-dir /home/${userInfo.username}/pictures/camera/exports
+    '';
+    serveKeePassDir = pkgs.writeShellScriptBin "serve-keepass-dir" ''
+      ${pkgs.miniserve}/bin/miniserve --verbose /home/${userInfo.username}/important/imp
+    '';
     shutdownNow = (
       pkgs.writeShellScriptBin "shutdown-now" ''
         ${pkgs.systemd}/bin/shutdown -h now
@@ -411,6 +420,8 @@ in {
       networking.firewall.allowedTCPPorts = [
         8000
         8080
+        unftpControlPort
+        unftpDataPort
       ];
 
       fonts.packages = with pkgs;
@@ -438,47 +449,44 @@ in {
           "audio"
           "video"
         ];
-        packages = let
-          serveKeePassDir = pkgs.writeShellScriptBin "serve-keepass-dir" ''
-            ${pkgs.miniserve}/bin/miniserve --verbose /home/${userInfo.username}/important/imp
-          '';
-        in
-          with pkgs;
-            [
-              inputs.self.packages.${system}.breeze
-              dmenu
-              flameshot # For taking screenshots
-              (keepass.override {
-                plugins =
-                  [
-                    keepass-keepassrpc
-                    keepass-keetraytotp
-                  ]
-                  ++ (builtins.attrValues {
-                    inherit
-                      (inputs.self.legacyPackages.${system}.keepassPlugins)
-                      hibp-offline-check
-                      keetheme
-                      patternpass
-                      yet-another-favicon-downloader
-                      ;
-                  });
-              })
-              miniserve # For sharing files on the network easily
-              mpv # Media player
-              obsidian # Notetaking app
-              pulseaudio # To get `pactl` despite using PipeWire
-              seahorse # For GPG keystore management
-              serveKeePassDir
-              slstatus
-              st
-            ]
-            ++ [
-              autorandrChange
-              shutdownNow
-              sshot
-              wakeXDisplays
-            ];
+        packages = with pkgs;
+          [
+            inputs.self.packages.${system}.breeze
+            dmenu
+            flameshot # For taking screenshots
+            (keepass.override {
+              plugins =
+                [
+                  keepass-keepassrpc
+                  keepass-keetraytotp
+                ]
+                ++ (builtins.attrValues {
+                  inherit
+                    (inputs.self.legacyPackages.${system}.keepassPlugins)
+                    hibp-offline-check
+                    keetheme
+                    patternpass
+                    yet-another-favicon-downloader
+                    ;
+                });
+            })
+            miniserve # For sharing files on the network easily
+            mpv # Media player
+            obsidian # Notetaking app
+            pulseaudio # To get `pactl` despite using PipeWire
+            seahorse # For GPG keystore management
+            serveCameraExportsDir
+            serveKeePassDir
+            slstatus
+            st
+            unftp # For receiving exports from my digital camera
+          ]
+          ++ [
+            autorandrChange
+            shutdownNow
+            sshot
+            wakeXDisplays
+          ];
       };
 
       home-manager.users.${userInfo.username} = {
