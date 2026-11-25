@@ -1,0 +1,22 @@
+diff --git a/rtengine/camconst.json b/rtengine/camconst.json
+index 87393545..7667aa53 100644
+--- a/rtengine/camconst.json
++++ b/rtengine/camconst.json
+@@ -3310,6 +3310,17 @@ Camera constants:
+         "pdaf_offset": 1
+     },
+ 
++    { // Quality C, based on `rawspeed` and sample raw files (S, M, L)
++        "make_model": "Sony ILCE-7CM2",
++        "dcraw_matrix": [ 7460, -2365, -588, -5687, 13442, 2474, -624, 1156, 6584 ], // from rawspeed
++        "raw_crop": [
++            { "frame": [ 3584, 2560 ], "crop": [ 6, 4, 3504, 2336 ] },
++            { "frame": [ 5120, 3584 ], "crop": [ 8, 4, 4608, 3072 ] },
++            { "frame": [ 7168, 5120 ], "crop": [ 12, 8, 7008, 4672 ] }
++        ],
++        "ranges": { "black": 512, "white": 16300 } // sensor clips at 16383
++    },
++
+     { // Quality B, assumed correct for 9M2 as well
+         "make_model": ["Sony ILCE-9","Sony ILCE-9M2"],
+         "dcraw_matrix": [ 6389,-1703,-378,-4562,12265,2587,-670,1489,6550 ], // DNG_v9.12 D65

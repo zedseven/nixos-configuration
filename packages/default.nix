@@ -27,6 +27,7 @@
         purefmt = callPackage ./purefmt.nix {inherit alejandra;};
         pyroveil = callPackage ./pyroveil.nix {};
         qemu-guest = callPackage ./qemu-guest.nix {};
+        rawtherapee = callPackage ./rawtherapee {};
         slock = callPackage ./suckless/slock {};
         slstatus = callPackage ./suckless/slstatus {};
         st = callPackage ./suckless/st {};
