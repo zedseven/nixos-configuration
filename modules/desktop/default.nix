@@ -438,41 +438,47 @@ in {
           "audio"
           "video"
         ];
-        packages = with pkgs;
-          [
-            inputs.self.packages.${system}.breeze
-            dmenu
-            flameshot # For taking screenshots
-            (keepass.override {
-              plugins =
-                [
-                  keepass-keepassrpc
-                  keepass-keetraytotp
-                ]
-                ++ (builtins.attrValues {
-                  inherit
-                    (inputs.self.legacyPackages.${system}.keepassPlugins)
-                    hibp-offline-check
-                    keetheme
-                    patternpass
-                    yet-another-favicon-downloader
-                    ;
-                });
-            })
-            miniserve # For sharing files on the network easily
-            mpv # Media player
-            obsidian # Notetaking app
-            pulseaudio # To get `pactl` despite using PipeWire
-            seahorse # For GPG keystore management
-            slstatus
-            st
-          ]
-          ++ [
-            autorandrChange
-            shutdownNow
-            sshot
-            wakeXDisplays
-          ];
+        packages = let
+          serveKeePassDir = pkgs.writeShellScriptBin "serve-keepass-dir" ''
+            ${pkgs.miniserve}/bin/miniserve --verbose /home/${userInfo.username}/important/imp
+          '';
+        in
+          with pkgs;
+            [
+              inputs.self.packages.${system}.breeze
+              dmenu
+              flameshot # For taking screenshots
+              (keepass.override {
+                plugins =
+                  [
+                    keepass-keepassrpc
+                    keepass-keetraytotp
+                  ]
+                  ++ (builtins.attrValues {
+                    inherit
+                      (inputs.self.legacyPackages.${system}.keepassPlugins)
+                      hibp-offline-check
+                      keetheme
+                      patternpass
+                      yet-another-favicon-downloader
+                      ;
+                  });
+              })
+              miniserve # For sharing files on the network easily
+              mpv # Media player
+              obsidian # Notetaking app
+              pulseaudio # To get `pactl` despite using PipeWire
+              seahorse # For GPG keystore management
+              serveKeePassDir
+              slstatus
+              st
+            ]
+            ++ [
+              autorandrChange
+              shutdownNow
+              sshot
+              wakeXDisplays
+            ];
       };
 
       home-manager.users.${userInfo.username} = {
