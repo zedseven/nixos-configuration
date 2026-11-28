@@ -51,9 +51,11 @@ in {
       {
         users.users.${userInfo.username} = {
           isNormalUser = true;
-          extraGroups = [
-            "wheel" # Enable `sudo`
-          ];
+          extraGroups =
+            [
+              "wheel" # Enable `sudo`
+            ]
+            ++ lib.optional config.hardware.i2c.enable "i2c";
           autoSubUidGidRange = true; # Required for rootless containers
 
           # CLI packages
