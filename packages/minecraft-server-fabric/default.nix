@@ -6,7 +6,7 @@
   writeText,
   stdenvNoCC,
   runtimeShell,
-  jdk23_headless,
+  jdk25_headless,
   minecraft-server-vanilla,
 }: let
   lock = import ./lock.nix;
@@ -19,7 +19,7 @@
   #  );
   #  escapedVanillaMinorVersion = escapeVersion vanillaMinorVersion;
   vanillaServer = minecraft-server-vanilla.override {
-    jre_headless = jdk23_headless;
+    jre_headless = jdk25_headless;
   };
 
   log4jConfiguration = let
@@ -55,7 +55,7 @@ in
         ln -sf ${launcherProperties} fabric-server-launcher.properties
 
         # Execute
-        exec ${jdk23_headless}/bin/java -Dlog4j.configurationFile=${log4jConfiguration} \$@ -jar ${loader} nogui
+        exec ${jdk25_headless}/bin/java -Dlog4j.configurationFile=${log4jConfiguration} \$@ -jar ${loader} nogui
         EOF
 
 
