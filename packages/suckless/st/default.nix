@@ -12,6 +12,7 @@
   harfbuzz,
   conf ? {
     shell = "/bin/sh";
+    selectionWordDelimiters = " ";
     font = {
       family = "Liberation Mono";
       pixelSize = 12;
@@ -117,6 +118,7 @@ stdenv.mkDerivation {
 
     substituteInPlace config.h \
       --replace-fail "@SHELL@" "${conf.shell}" \
+      --replace-fail "@SELECTION_WORD_DELIMITERS@" "${conf.selectionWordDelimiters}" \
       --replace-fail "@FONT_FAMILY@" "${conf.font.family}" \
       --replace-fail "@FONT_PIXEL_SIZE@" "${(builtins.toString conf.font.pixelSize)}" \
       --replace-fail "@FONT_CHARACTER_TWEAKS_WIDTH_SCALE@" "${(builtins.toString conf.font.characterTweaks.widthScale)}" \

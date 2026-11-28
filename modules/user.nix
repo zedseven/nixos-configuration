@@ -602,6 +602,7 @@ in {
                 argumentSeparator = "  ";
               };
               st = {
+                selectionWordDelimiters = " /\\#.";
                 font = {
                   family = fontFamily;
                   pixelSize = 28;

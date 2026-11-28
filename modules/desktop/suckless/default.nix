@@ -316,6 +316,11 @@ in {
         type = types.str;
         default = "/bin/sh";
       };
+      selectionWordDelimiters = mkOption {
+        description = "The word delimiters that define the breaks between words for double-click selection. To change the behaviour when Ctrl+Backspace is entered, configure the shell's line editor.";
+        type = types.str;
+        default = " ";
+      };
       font = {
         family = mkOption {
           description = "The font family to use.";
