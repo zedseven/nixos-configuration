@@ -200,31 +200,57 @@ in {
       done
     '';
 
-    autorandrChange = (
-      pkgs.writeShellScriptBin "autorandr-change" (
-        forAllDisplays "${pkgs.autorandr}/bin/autorandr --default \"${autorandrProfileName}\" --change --force"
-      )
+    autorandrChange = pkgs.writeShellScriptBin "autorandr-change" (
+      forAllDisplays "${pkgs.autorandr}/bin/autorandr --default \"${autorandrProfileName}\" --change --force"
     );
+    brightnessctlMultiBacklightIncrement = pkgs.writeShellScriptBin "brightnessctl-multi-backlight-increment" ''
+      # Exit early if there are any errors
+      set -o errexit
+      set -o pipefail
+
+      # Input arguments
+      BRIGHTNESS_STEP="$1"
+
+      # Input validation
+      if [[ -z "$BRIGHTNESS_STEP" ]]; then
+        echo "USAGE: ''${BASH_SOURCE[0]} <BRIGHTNESS_STEP>"
+        >&2 echo "ERROR: Please provide the brightness step percentage as an integer, which may be negative."
+        exit 1
+      fi
+      if [[ ! "$BRIGHTNESS_STEP" =~ ^-?[0-9]+$ ]]; then
+        >&2 echo "ERROR: The brightness step must be an integer, which may be negative."
+        exit 1
+      fi
+
+      # Get the current brightness of one of the displays (it doesn't matter which one)
+      FIRST_DISPLAY_BRIGHTNESS_PERCENT=$(${
+        inputs.self.packages.${system}.brightnessctl
+      }/bin/brightnessctl --class backlight get --percentage | ${pkgs.gnused}/bin/sed -n '1p' | ${pkgs.coreutils}/bin/tr -dc '0-9')
+
+      # Increment the brightness value manually
+      NEW_BRIGHTNESS_PERCENT=$(( FIRST_DISPLAY_BRIGHTNESS_PERCENT + BRIGHTNESS_STEP ))
+      (( NEW_BRIGHTNESS_PERCENT < 0 )) && NEW_BRIGHTNESS_PERCENT=0
+      (( NEW_BRIGHTNESS_PERCENT > 100 )) && NEW_BRIGHTNESS_PERCENT=100
+
+      # Set the brightness on all displays directly so that they can't desynchronise
+      ${
+        inputs.self.packages.${system}.brightnessctl
+      }/bin/brightnessctl --class backlight set "''${NEW_BRIGHTNESS_PERCENT}%"
+    '';
     serveCameraExportsDir = pkgs.writeShellScriptBin "serve-camera-exports-dir" ''
       ${pkgs.unftp}/bin/unftp -v --auth-type anonymous --bind-address 0.0.0.0:${(builtins.toString unftpControlPort)} --passive-ports ${(builtins.toString unftpDataPort)}-${(builtins.toString unftpDataPort)} --root-dir /home/${userInfo.username}/pictures/camera/exports
     '';
     serveKeePassDir = pkgs.writeShellScriptBin "serve-keepass-dir" ''
       ${pkgs.miniserve}/bin/miniserve --verbose /home/${userInfo.username}/important/imp
     '';
-    shutdownNow = (
-      pkgs.writeShellScriptBin "shutdown-now" ''
-        ${pkgs.systemd}/bin/shutdown -h now
-      ''
-    );
-    sshot = (
-      pkgs.writeShellScriptBin "sshot" ''
-        ${pkgs.flameshot}/bin/flameshot gui --path /home/${userInfo.username}/pictures/screenshots
-      ''
-    );
-    wakeXDisplays = (
-      pkgs.writeShellScriptBin "wake-x-displays" (
-        forAllDisplays "${pkgs.xset}/bin/xset -display \"$DISPLAY\" dpms force on"
-      )
+    shutdownNow = pkgs.writeShellScriptBin "shutdown-now" ''
+      ${pkgs.systemd}/bin/shutdown -h now
+    '';
+    sshot = pkgs.writeShellScriptBin "sshot" ''
+      ${pkgs.flameshot}/bin/flameshot gui --path /home/${userInfo.username}/pictures/screenshots
+    '';
+    wakeXDisplays = pkgs.writeShellScriptBin "wake-x-displays" (
+      forAllDisplays "${pkgs.xset}/bin/xset -display \"$DISPLAY\" dpms force on"
     );
   in
     lib.mkIf cfg.enable {
@@ -481,6 +507,7 @@ in {
           [
             inputs.self.packages.${system}.breeze
             inputs.self.packages.${system}.brightnessctl
+            brightnessctlMultiBacklightIncrement
             dmenu
             flameshot # For taking screenshots
             (keepass.override {
@@ -552,12 +579,8 @@ in {
             "XF86AudioRaiseVolume" = "${pkgs.pulseaudio}/bin/pactl set-sink-volume @DEFAULT_SINK@ +2%";
             "XF86AudioLowerVolume" = "${pkgs.pulseaudio}/bin/pactl set-sink-volume @DEFAULT_SINK@ -2%";
             "XF86AudioMute" = "${pkgs.pulseaudio}/bin/pactl set-sink-mute @DEFAULT_SINK@ toggle";
-            "XF86MonBrightnessUp" = "${
-              inputs.self.packages.${system}.brightnessctl
-            }/bin/brightnessctl --class backlight set 5%+";
-            "XF86MonBrightnessDown" = "${
-              inputs.self.packages.${system}.brightnessctl
-            }/bin/brightnessctl --class backlight set 5%-";
+            "XF86MonBrightnessUp" = "${brightnessctlMultiBacklightIncrement}/bin/brightnessctl-multi-backlight-increment 5";
+            "XF86MonBrightnessDown" = "${brightnessctlMultiBacklightIncrement}/bin/brightnessctl-multi-backlight-increment -5";
           };
         };
       };
