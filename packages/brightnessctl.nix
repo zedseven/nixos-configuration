@@ -11,7 +11,7 @@ brightnessctl.overrideAttrs (oldAttrs: {
   src = fetchFromGitHub {
     owner = "Hummer12007";
     repo = "brightnessctl";
-    rev = "master";
+    rev = "e70bc55cf053caa285695ac77507e009b5508ee3";
     hash = "sha256-agteP/YPlTlH8RwJ9P08pwVYY+xbHApv9CpUKL4K0U0=";
   };
 
