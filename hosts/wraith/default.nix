@@ -26,6 +26,7 @@ in {
       "/root/.cache/restic"
       "/var/lib/alsa"
       "/var/lib/nixos"
+      "/var/lib/systemd"
       "/var/log"
     ];
     files = [

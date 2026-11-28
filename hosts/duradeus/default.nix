@@ -26,7 +26,9 @@ in {
       "/var/lib/alsa"
       "/var/lib/bluetooth"
       "/var/lib/cups"
+      "/var/lib/libvirt"
       "/var/lib/nixos"
+      "/var/lib/systemd"
       "/var/log"
     ];
     files = [

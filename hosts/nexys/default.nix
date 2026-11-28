@@ -22,6 +22,7 @@ in {
       "/etc/ssh"
       "/root/.cache/restic"
       "/var/lib/nixos"
+      "/var/lib/systemd"
       "/var/log"
       forgejoDir
     ];
