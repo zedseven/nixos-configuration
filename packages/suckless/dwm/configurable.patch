@@ -1,5 +1,5 @@
 diff --git a/config.def.h b/config.def.h
-index c2ff76bf..79ef032f 100644
+index c2ff76bf..5c061677 100644
 --- a/config.def.h
 +++ b/config.def.h
 @@ -5,17 +5,17 @@ static const unsigned int borderpx  = 1;        /* border pixel of windows */
@@ -45,7 +45,8 @@ index c2ff76bf..79ef032f 100644
 -static const int resizehints = 0;    /* 1 means respect size hints in tiled resizals */
 +static const int resizehints = @RESPECT_RESIZE_HINTS@;    /* 1 means respect size hints in tiled resizals */
  static const int lockfullscreen = 1; /* 1 will force focus on the fullscreen window */
- static const int refreshrate = 120;  /* refresh rate (per second) for client move/resize */
+-static const int refreshrate = 120;  /* refresh rate (per second) for client move/resize */
++static const int refreshrate = @REFRESH_RATE@;  /* refresh rate (per second) for client move/resize */
  
  static const Layout layouts[] = {
 -	/* symbol     arrange function */

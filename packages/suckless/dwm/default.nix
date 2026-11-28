@@ -10,6 +10,7 @@
     rules = [];
     masterAreaSizePercentage = 0.55;
     respectResizeHints = false;
+    refreshRate = 120;
     font = {
       family = "monospace";
       pixelSize = 10;
@@ -90,6 +91,7 @@ stdenv.mkDerivation {
       --replace-fail "@RULES@" "''$RULES_TEXT" \
       --replace-fail "@MASTER_AREA_SIZE_PERCENTAGE@" "${(builtins.toString conf.masterAreaSizePercentage)}" \
       --replace-fail "@RESPECT_RESIZE_HINTS@" "${(boolAsIntString conf.respectResizeHints)}" \
+      --replace-fail "@REFRESH_RATE@" "${(builtins.toString conf.refreshRate)}" \
       --replace-fail "@FONT_FAMILY@" "${conf.font.family}" \
       --replace-fail "@FONT_PIXEL_SIZE@" "${(builtins.toString conf.font.pixelSize)}" \
       --replace-fail "@COLOUR_GREY_1@" "${conf.colours.grey1}" \

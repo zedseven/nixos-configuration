@@ -571,6 +571,10 @@ in {
                 ];
                 masterAreaSizePercentage = 0.5;
                 respectResizeHints = true;
+                # Maximum display rate in use
+                refreshRate = lib.foldl' lib.max 0 (
+                  map (display: display.rate) (builtins.attrValues config.custom.desktop.displays.config)
+                );
                 font = {
                   family = fontFamily;
                   pixelSize = 14;

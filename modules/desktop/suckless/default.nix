@@ -63,6 +63,11 @@ in {
         type = types.bool;
         default = false;
       };
+      refreshRate = mkOption {
+        description = "The refresh rate (frames per second).";
+        type = types.ints.unsigned;
+        default = 120;
+      };
       font = {
         family = mkOption {
           description = "The font family to use.";
