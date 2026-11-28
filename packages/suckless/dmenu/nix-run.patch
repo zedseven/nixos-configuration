@@ -5,7 +5,7 @@ index 834ede54..b46b3710 100755
 @@ -1,2 +1,10 @@
 -#!/bin/sh
 -dmenu_path | dmenu "$@" | ${SHELL:-"/bin/sh"} &
-+#!/bin/bash
++#!/usr/bin/env bash
 +# Even if the entered command name partially matches an existing entry, the command can be ran as-entered with Shift + Enter
 +COMMAND=$(dmenu_path | dmenu "$@")
 +

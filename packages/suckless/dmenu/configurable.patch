@@ -1,5 +1,5 @@
 diff --git a/config.def.h b/config.def.h
-index 7a01a96e..2fdaaf62 100644
+index 7a01a96e..0feb4c3f 100644
 --- a/config.def.h
 +++ b/config.def.h
 @@ -2,27 +2,27 @@

@@ -70,13 +70,13 @@
 }:
 stdenv.mkDerivation {
   pname = "st";
-  version = "0.9.2-custom";
+  version = "0.9.3-custom";
 
   src = fetchFromGitHub {
     owner = "zedseven";
     repo = "st";
-    rev = "5405e0e8a57d1c61aa8b38de55f1239634905a19";
-    hash = "sha256-KK50rulD+UAYyxSF+yhEqAtXIP5pAPaPFZoe1+LMcx8=";
+    rev = "1d4626d00b9ec4822d0f2f0a07b3a436e5e87ab9";
+    hash = "sha256-VRn3USzd1gIDmupDMHWwctNTDuPeTdGyiPrbWKllL04=";
   };
 
   outputs = [

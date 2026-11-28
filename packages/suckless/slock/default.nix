@@ -30,13 +30,13 @@
 }:
 stdenv.mkDerivation {
   pname = "slock";
-  version = "1.5-custom";
+  version = "1.7-custom";
 
   src = fetchFromGitHub {
     owner = "zedseven";
     repo = "slock";
-    rev = "84c9d2702e94cf45bd0049cd430755613e6dfbd3";
-    hash = "sha256-BnS/lKWgRpjxsGDWMflPfgrFQeuTiT5gXvg2cztxlYE=";
+    rev = "ac050e098da986f698e4df83519dedcde2c6536f";
+    hash = "sha256-BmqhzJ6qCgnKb5B+K0YKJkwjGmmjUpBOjAU60jQIcOI=";
   };
 
   strictDeps = true;

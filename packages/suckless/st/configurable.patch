@@ -46,7 +46,7 @@ index 00403294..937f63ad 100644
  static unsigned int doubleclicktimeout = 300;
 @@ -96,46 +96,7 @@ char *termname = "st-256color";
   */
- unsigned int tabspaces = 8;
+ unsigned int tabspaces = 8; /* must be > 0 */
  
 -/* Terminal colors (16 first used in escape sequence) */
 -static const char *colorname[] = {

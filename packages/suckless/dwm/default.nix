@@ -29,13 +29,13 @@
 }:
 stdenv.mkDerivation {
   pname = "dwm";
-  version = "6.5-custom";
+  version = "6.8-custom";
 
   src = fetchFromGitHub {
     owner = "zedseven";
     repo = "dwm";
-    rev = "b155060dc0ec46db624f26fcff07f64d3314a681";
-    hash = "sha256-BmqjHWvuB+ac1/Fu1tjs2VHyCpIUq2h0pW2NcXZK9Hg=";
+    rev = "732d9b503ad97c7d0c01df81041fad1a430bf663";
+    hash = "sha256-kl6AUnuyGt9aGSl/XosN3QP9/ER+fWqtOK+nqSzirOY=";
   };
 
   strictDeps = true;

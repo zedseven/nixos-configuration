@@ -36,13 +36,13 @@
 }:
 stdenv.mkDerivation {
   pname = "dmenu";
-  version = "5.3-custom";
+  version = "5.4-custom";
 
   src = fetchFromGitHub {
     owner = "zedseven";
     repo = "dmenu";
-    rev = "1c75f8baaaf94ed9fa8321434aedfd7b900aae00";
-    hash = "sha256-ohr+LwGvnWZG0vzspioQt/jq6xk955gAVu0Lss6urPc=";
+    rev = "e66fc01ffe534f7fc1972ac6edea6ebf35df57f4";
+    hash = "sha256-0lG0Pvy9LfbwFVkC0hQ8y8/BGwTVVwoVb+keX1S/YXc=";
   };
 
   strictDeps = true;
