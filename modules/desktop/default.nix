@@ -186,6 +186,8 @@ in {
   };
 
   config = let
+    autorandrProfileName = "home";
+
     unftpControlPort = 2121;
     unftpDataPort = 2122;
 
@@ -200,7 +202,7 @@ in {
 
     autorandrChange = (
       pkgs.writeShellScriptBin "autorandr-change" (
-        forAllDisplays "${pkgs.autorandr}/bin/autorandr --change"
+        forAllDisplays "${pkgs.autorandr}/bin/autorandr --default \"${autorandrProfileName}\" --change --force"
       )
     );
     serveCameraExportsDir = pkgs.writeShellScriptBin "serve-camera-exports-dir" ''
@@ -309,7 +311,7 @@ in {
         autorandr = {
           enable = true;
           matchEdid = true;
-          profiles."home" = {
+          profiles.${autorandrProfileName} = {
             fingerprint = cfg.displays.fingerprints;
 
             config =
@@ -527,10 +529,10 @@ in {
             "XF86AudioMute" = "${pkgs.pulseaudio}/bin/pactl set-sink-mute @DEFAULT_SINK@ toggle";
             "XF86MonBrightnessUp" = "${
               inputs.self.packages.${system}.brightnessctl
-            }/bin/brightnessctl --class=backlight set 5%+";
+            }/bin/brightnessctl --class backlight set 5%+";
             "XF86MonBrightnessDown" = "${
               inputs.self.packages.${system}.brightnessctl
-            }/bin/brightnessctl --class=backlight set 5%-";
+            }/bin/brightnessctl --class backlight set 5%-";
           };
         };
       };
