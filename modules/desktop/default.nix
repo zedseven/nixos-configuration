@@ -16,6 +16,7 @@ in {
     ./4k.nix
     ./audio.nix
     ./bluetooth.nix
+    ./ddcci.nix
     ./printing.nix
     ./discord
     ./games
@@ -452,6 +453,7 @@ in {
         packages = with pkgs;
           [
             inputs.self.packages.${system}.breeze
+            inputs.self.packages.${system}.brightnessctl
             dmenu
             flameshot # For taking screenshots
             (keepass.override {
@@ -523,8 +525,12 @@ in {
             "XF86AudioRaiseVolume" = "${pkgs.pulseaudio}/bin/pactl set-sink-volume @DEFAULT_SINK@ +2%";
             "XF86AudioLowerVolume" = "${pkgs.pulseaudio}/bin/pactl set-sink-volume @DEFAULT_SINK@ -2%";
             "XF86AudioMute" = "${pkgs.pulseaudio}/bin/pactl set-sink-mute @DEFAULT_SINK@ toggle";
-            "XF86MonBrightnessUp" = "${pkgs.brightnessctl}/bin/brightnessctl set 5%+";
-            "XF86MonBrightnessDown" = "${pkgs.brightnessctl}/bin/brightnessctl set 5%-";
+            "XF86MonBrightnessUp" = "${
+              inputs.self.packages.${system}.brightnessctl
+            }/bin/brightnessctl --class=backlight set 5%+";
+            "XF86MonBrightnessDown" = "${
+              inputs.self.packages.${system}.brightnessctl
+            }/bin/brightnessctl --class=backlight set 5%-";
           };
         };
       };

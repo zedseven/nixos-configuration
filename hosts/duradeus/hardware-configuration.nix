@@ -46,12 +46,7 @@
     ];
 
     kernelModules = [
-      "ddcci_backlight"
-      "i2c-dev"
       "kvm-amd"
-    ];
-    extraModulePackages = [
-      config.boot.kernelPackages.ddcci-driver
     ];
   };
 
@@ -148,8 +143,5 @@
   networking.useDHCP = lib.mkDefault true;
 
   nixpkgs.hostPlatform = system;
-  hardware = {
-    cpu.amd.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
-    i2c.enable = true;
-  };
+  hardware.cpu.amd.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
 }
