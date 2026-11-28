@@ -98,8 +98,8 @@ in {
               fish = {
                 enable = true;
                 shellAbbrs = {
-                  bottom = "btm --regex";
-                  btm = "btm --regex";
+                  bottom = "btm --regex --free_arc";
+                  btm = "btm --regex --free_arc";
                   cp = "cp --interactive";
                   du = "dust";
                   e = "exit";
@@ -132,7 +132,7 @@ in {
                   rg = "rg --pretty --smart-case --stats";
                   s = "sudo";
                   shutdown = "shutdown -h now";
-                  top = "btm --regex";
+                  top = "btm --regex --free_arc";
                   v = "nvim";
                   "v." = "nvim .";
                   vi = "nvim";
