@@ -75,8 +75,8 @@ stdenv.mkDerivation {
   src = fetchFromGitHub {
     owner = "zedseven";
     repo = "st";
-    rev = "55bff9b56310206b1409ce6a2fadf0baf43b1cba";
-    hash = "sha256-NOnrmf9i4SGArs2190Q00ZKDCUjDrKUtG2Nkztlin5k=";
+    rev = "5405e0e8a57d1c61aa8b38de55f1239634905a19";
+    hash = "sha256-KK50rulD+UAYyxSF+yhEqAtXIP5pAPaPFZoe1+LMcx8=";
   };
 
   outputs = [
