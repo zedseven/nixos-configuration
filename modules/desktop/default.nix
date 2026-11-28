@@ -348,6 +348,16 @@ in {
         gnome.gnome-keyring.enable = true;
 
         openssh.settings.X11Forwarding = true;
+
+        udev.packages = let
+          wakeXDisplaysUdevRule = pkgs.writeTextFile {
+            name = "99-display-hotplug.rules";
+            destination = "/etc/udev/rules.d/99-display-hotplug.rules";
+            text = ''
+              ACTION=="change", SUBSYSTEM=="drm", RUN+="${pkgs.systemd}/bin/systemctl --no-block start wake-x-displays-hotplug.service"
+            '';
+          };
+        in [wakeXDisplaysUdevRule];
       };
 
       hardware.graphics = {
@@ -383,26 +393,41 @@ in {
           HybridSleepState = "disk";
         };
 
-        services.wake-x-displays-resume = let
-          targets = [
-            "suspend.target"
-            "hibernate.target"
-            "hybrid-sleep.target"
-            "suspend-then-hibernate.target"
-          ];
-        in {
-          description = "Turn on X displays after resume";
-          wantedBy = targets;
-          before = targets;
-          environment = {
-            XAUTHORITY = "/home/${userInfo.username}/.Xauthority";
+        services = {
+          wake-x-displays-hotplug = {
+            description = "Turn on X displays when something is hotplugged";
+            environment = {
+              XAUTHORITY = "/home/${userInfo.username}/.Xauthority";
+            };
+            serviceConfig = {
+              Type = "oneshot";
+              User = userInfo.username;
+              ExecStartPre = "${pkgs.coreutils}/bin/sleep 2";
+              ExecStart = "${wakeXDisplaysService}";
+            };
           };
-          serviceConfig = {
-            Type = "oneshot";
-            RemainAfterExit = true;
-            User = userInfo.username;
-            ExecStart = "${pkgs.coreutils}/bin/true";
-            ExecStop = "${wakeXDisplaysService}";
+
+          wake-x-displays-resume = let
+            targets = [
+              "suspend.target"
+              "hibernate.target"
+              "hybrid-sleep.target"
+              "suspend-then-hibernate.target"
+            ];
+          in {
+            description = "Turn on X displays after resume";
+            wantedBy = targets;
+            before = targets;
+            environment = {
+              XAUTHORITY = "/home/${userInfo.username}/.Xauthority";
+            };
+            serviceConfig = {
+              Type = "oneshot";
+              RemainAfterExit = true;
+              User = userInfo.username;
+              ExecStart = "${pkgs.coreutils}/bin/true";
+              ExecStop = "${wakeXDisplaysService}";
+            };
           };
         };
 
