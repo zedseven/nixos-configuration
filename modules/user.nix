@@ -116,7 +116,10 @@ in {
                   ls = "eza --group-directories-first --mounts --git";
                   lt = "eza -lg --group-directories-first --mounts --git --tree";
                   mv = "mv --interactive";
-                  n = "nix run nixpkgs#";
+                  n = {
+                    expansion = "nix run nixpkgs#%";
+                    setCursor = true;
+                  };
                   nflu = "nix flake lock --update-input";
                   nfluo = "nix flake lock --offline --update-input";
                   nfu = "nix flake update";
@@ -125,6 +128,10 @@ in {
                   nrt = "nh os test --verbose -- --keep-going --show-trace";
                   nrta = "nh os test --verbose --ask -- --keep-going --show-trace";
                   nrtd = "nh os test --verbose --dry -- --keep-going --show-trace";
+                  ns = {
+                    expansion = "nix shell nixpkgs#%";
+                    setCursor = true;
+                  };
                   poweroff = "systemctl poweroff";
                   procs = "procs --tree";
                   ps = "procs --tree";
