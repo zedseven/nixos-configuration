@@ -13,8 +13,9 @@ in {
 
   config = lib.mkIf cfg.enable (
     let
-      # Based on https://github.com/kobe-koto/ddcci-probe
+      # Based on https://github.com/kobe-koto/ddcci-probe with many changes
       ddcciProbeDisplays = pkgs.writeShellScriptBin "ddcci-probe-displays" ''
+        # Treat unmatched patterns as empty strings
         shopt -s nullglob
 
         if [[ "$EUID" -ne 0 ]]; then
@@ -27,8 +28,8 @@ in {
         ${pkgs.util-linux}/bin/flock -n 9 || exit 0
 
         # Wait for displays to show up
-        for i in $(seq 1 10); do
-          if ddcutil detect --brief 2>/dev/null | grep -q "Display"; then
+        for ATTEMPT in $(seq 1 10); do
+          if ${pkgs.coreutils}/bin/timeout 10 ${pkgs.ddcutil}/bin/ddcutil detect --brief 2>/dev/null | grep -q "Display"; then
             break
           fi
           sleep 1
@@ -76,17 +77,35 @@ in {
           echo "No valid DDC/CI displays found by ddcutil" >&2
         fi
 
-        # Bind each connector
+        # Bind each connector only after a VCP read succeeds on its bus
         for DRM_CONNECTOR_NAME in "''${!DDC_BUS_BY_CONNECTOR[@]}"; do
           I2C_BUS_NAME="''${DDC_BUS_BY_CONNECTOR[$DRM_CONNECTOR_NAME]}"
+          I2C_BUS_NUMBER="''${I2C_BUS_NAME#i2c-}"
           I2C_BUS_SYSFS_PATH="/sys/bus/i2c/devices/$I2C_BUS_NAME"
           CONNECTOR_STATUS="$(cat "/sys/class/drm/$DRM_CONNECTOR_NAME/status" 2>/dev/null || echo disconnected)"
 
-          if [[ "$CONNECTOR_STATUS" = "connected" ]]; then
-            echo "$I2C_BUS_NAME: $DRM_CONNECTOR_NAME connected, binding ddcci"
-            if ! echo "ddcci $DDC_DEVICE_ADDRESS" > "$I2C_BUS_SYSFS_PATH/new_device"; then
-              echo "$I2C_BUS_NAME: failed to bind ddcci" >&2
+          if [[ "$CONNECTOR_STATUS" != "connected" ]]; then
+            continue
+          fi
+
+          # This step is required because, if we try to bind before the bus is ready, it creates broken symlinks in `/sys/class/backlight` that can't be removed unless the `ddcci_backlight` driver is reloaded
+          VCP_READ_OK=0
+          for ATTEMPT in $(seq 1 5); do
+            if ${pkgs.coreutils}/bin/timeout 10 ${pkgs.ddcutil}/bin/ddcutil getvcp 10 -b "$I2C_BUS_NUMBER" >/dev/null 2>&1; then
+              VCP_READ_OK=1
+              break
             fi
+            ${pkgs.coreutils}/bin/sleep 1
+          done
+
+          if [[ "$VCP_READ_OK" -eq 0 ]]; then
+            echo "$I2C_BUS_NAME: VCP 10 read failed, not binding ddcci" >&2
+            continue
+          fi
+
+          echo "$I2C_BUS_NAME: $DRM_CONNECTOR_NAME connected, binding ddcci"
+          if ! echo "ddcci $DDC_DEVICE_ADDRESS" > "$I2C_BUS_SYSFS_PATH/new_device"; then
+            echo "$I2C_BUS_NAME: failed to bind ddcci" >&2
           fi
         done
 
