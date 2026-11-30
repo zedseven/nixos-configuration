@@ -23,7 +23,7 @@ in {
     ./android.nix
     ./blender.nix
     ./calibre.nix
-		./photography.nix
+    ./photography.nix
     ./stenography.nix
   ];
 
