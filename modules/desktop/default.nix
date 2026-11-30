@@ -23,6 +23,7 @@ in {
     ./android.nix
     ./blender.nix
     ./calibre.nix
+		./photography.nix
     ./stenography.nix
   ];
 
@@ -188,9 +189,6 @@ in {
   config = let
     autorandrProfileName = "home";
 
-    unftpControlPort = 2121;
-    unftpDataPort = 2122;
-
     forAllDisplays = command: ''
       for SOCK in /tmp/.X11-unix/X*; do
         [[ -S "$SOCK" ]] || continue
@@ -236,9 +234,6 @@ in {
       ${
         inputs.self.packages.${system}.brightnessctl
       }/bin/brightnessctl --class backlight set "''${NEW_BRIGHTNESS_PERCENT}%"
-    '';
-    serveCameraExportsDir = pkgs.writeShellScriptBin "serve-camera-exports-dir" ''
-      ${pkgs.unftp}/bin/unftp -v --auth-type anonymous --bind-address 0.0.0.0:${(builtins.toString unftpControlPort)} --passive-ports ${(builtins.toString unftpDataPort)}-${(builtins.toString unftpDataPort)} --root-dir /home/${userInfo.username}/pictures/camera/exports
     '';
     serveKeePassDir = pkgs.writeShellScriptBin "serve-keepass-dir" ''
       ${pkgs.miniserve}/bin/miniserve --verbose /home/${userInfo.username}/important/imp
@@ -474,8 +469,6 @@ in {
       networking.firewall.allowedTCPPorts = [
         8000
         8080
-        unftpControlPort
-        unftpDataPort
       ];
 
       fonts.packages = with pkgs;
@@ -531,11 +524,9 @@ in {
             obsidian # Notetaking app
             pulseaudio # To get `pactl` despite using PipeWire
             seahorse # For GPG keystore management
-            serveCameraExportsDir
             serveKeePassDir
             slstatus
             st
-            unftp # For receiving exports from my digital camera
           ]
           ++ [
             autorandrChange

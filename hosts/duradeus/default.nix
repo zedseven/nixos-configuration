@@ -156,6 +156,7 @@ in {
         enable = true;
         drivers = ["hp"];
       };
+      photography.enable = true;
       stenography.enable = true;
     };
 
