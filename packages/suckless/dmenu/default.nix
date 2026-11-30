@@ -77,8 +77,8 @@ stdenv.mkDerivation {
       else "0";
   in ''
     substituteInPlace dmenu_run \
-      --replace "/bin/bash" "${bash}/bin/bash" \
-      --replace "nix " "${nix}/bin/nix "
+      --replace-fail "/usr/bin/env bash" "${bash}/bin/bash" \
+      --replace-fail "nix " "${nix}/bin/nix "
     sed -ri -e 's!\<(dmenu|dmenu_path|stest)\>!'"$out/bin"'/&!g' dmenu_run
     sed -ri -e 's!\<stest\>!'"$out/bin"'/&!g' dmenu_path
 
