@@ -123,6 +123,10 @@ in {
                   nflu = "nix flake lock --update-input";
                   nfluo = "nix flake lock --offline --update-input";
                   nfu = "nix flake update";
+                  npf = {
+                    expansion = "nix hash convert --hash-algo sha256 --to sri (nix-prefetch-url --type sha256 %)";
+                    setCursor = true;
+                  };
                   nrb = "git diff --quiet && nh os boot --ask -- --keep-going"; # `git diff --quiet` is to prevent switching to a dirty configuration
                   nrs = "git diff --quiet && nh os switch --ask -- --keep-going";
                   nrt = "nh os test --verbose -- --keep-going --show-trace";
