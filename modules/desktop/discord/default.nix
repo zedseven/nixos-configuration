@@ -1,6 +1,3 @@
-# Mainly sourced from https://github.com/NixOS/nixpkgs/issues/195512#issuecomment-1814318443
-# and https://github.com/sersorrel/sys/blob/main/hm/discord/default.nix
-# Additional changes have been made to re-install BetterDiscord on every launch
 {
   config,
   pkgs,
@@ -20,6 +17,17 @@ in {
 
   config = lib.mkIf cfg.enable (
     let
+      # The bin name must be something other than `discord` because `betterdiscordctl` will kill all processes
+      # by that name as part of the `uninstall` command
+      wrappedDiscordName = "discord-better";
+
+      discordBinary = pkgs.discord.override {
+        enableAutoscroll = true;
+        withOpenASAR = true;
+      };
+
+      # Mainly sourced from https://github.com/NixOS/nixpkgs/issues/195512#issuecomment-1814318443
+      # and https://github.com/sersorrel/sys/blob/main/hm/discord/default.nix
       krispPatcher = pkgs.writers.writePython3Bin "discord-krisp-patcher" {
         libraries = with pkgs.python3Packages; [
           pyelftools
@@ -33,32 +41,64 @@ in {
         ];
       } (builtins.readFile ./krisp-patcher.py);
 
-      # The bin name must be something other than `discord` because `betterdiscordctl` will kill all processes
-      # by that name as part of the `uninstall` command
-      patchedDiscordName = "discord-better";
-      discordWrapped = pkgs.writeShellScriptBin patchedDiscordName ''
+      openh264Library = "${pkgs.openh264}/lib/libopenh264.so";
+      cacheDirectory = "$HOME/.config/discord/discord_asset_cache/openh264";
+      expectedOpenh264Name = "libopenh264-2.5.1-linux64.7.so";
+
+      restoreOpenh264 = pkgs.writeShellScriptBin "restore-openh264" ''
+        DESTINATION="$1"
+
+        echo "Restoring OpenH264 library \"$DESTINATION\"..."
+        ln --symbolic --no-dereference --force "${openh264Library}" "$DESTINATION"
+      '';
+
+      discordWrapped = pkgs.writeShellScriptBin wrappedDiscordName ''
+        # BetterDiscord
         ${pkgs.betterdiscordctl}/bin/betterdiscordctl uninstall
         ${pkgs.betterdiscordctl}/bin/betterdiscordctl install
+
+        # Patch Krisp
         ${pkgs.findutils}/bin/find -L $HOME/.config/discord -name 'discord_krisp.node' -exec ${krispPatcher}/bin/discord-krisp-patcher {} +
-        ${pkgs.discord}/bin/discord "$@"
+
+        # Restore OpenH264 and put it back if Discord deletes it while running - fixes an issue with video playback not working
+        # Mostly sourced from https://github.com/NixOS/nixpkgs/issues/597743#issuecomment-7428879170
+        ${restoreOpenh264}/bin/restore-openh264 "${cacheDirectory}/${expectedOpenh264Name}"
+
+        for LIBRARY in "${cacheDirectory}"/libopenh264-*-linux64.*.so; do
+          [ -e "$LIBRARY" ] || [ -L "$LIBRARY" ] || continue
+          ${restoreOpenh264}/bin/restore-openh264 "$LIBRARY"
+        done
+
+        ${pkgs.inotify-tools}/bin/inotifywait -m -q -e delete,moved_from --format '%f' "${cacheDirectory}" |
+          while read -r name; do
+            case "$name" in
+              libopenh264-*-linux64.*.so)
+                ${restoreOpenh264}/bin/restore-openh264 "${cacheDirectory}/$name"
+                ;;
+            esac
+          done &
+        trap 'pkill -f "inotifywait.*${cacheDirectory}" 2>/dev/null' EXIT
+
+        # Run Discord
+        ${discordBinary}/bin/discord "$@"
       '';
     in {
-      home-manager.users.${userInfo.username}.home.packages =
-        [
-          krispPatcher
-        ]
-        ++ (
+      home-manager.users.${userInfo.username}.home.packages = [
+        (
           if cfg.wrapDiscord
-          then [discordWrapped]
-          else [pkgs.discord]
-        );
+          then discordWrapped
+          else discordBinary
+        )
+      ];
 
-      nixpkgs.config.packageOverrides = pkgs: {
-        discord = pkgs.discord.overrideAttrs {withOpenASAR = true;};
-      };
-
-      # Add the patched version of Discord as a high-priority program
-      custom.desktop.suckless.dwm.highPriorityPrograms = [patchedDiscordName];
+      # Add Discord as a high-priority program
+      custom.desktop.suckless.dwm.highPriorityPrograms = [
+        (
+          if cfg.wrapDiscord
+          then wrappedDiscordName
+          else "discord"
+        )
+      ];
     }
   );
 }
