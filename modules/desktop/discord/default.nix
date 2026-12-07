@@ -42,7 +42,7 @@ in {
       } (builtins.readFile ./krisp-patcher.py);
 
       openh264Library = "${pkgs.openh264}/lib/libopenh264.so";
-      cacheDirectory = "$HOME/.config/discord/discord_asset_cache/openh264";
+      openh264CacheDirectory = "$HOME/.config/discord/discord_asset_cache/openh264";
       expectedOpenh264Name = "libopenh264-2.5.1-linux64.7.so";
 
       restoreOpenh264 = pkgs.writeShellScriptBin "restore-openh264" ''
@@ -62,22 +62,22 @@ in {
 
         # Restore OpenH264 and put it back if Discord deletes it while running - fixes an issue with video playback not working
         # Mostly sourced from https://github.com/NixOS/nixpkgs/issues/597743#issuecomment-7428879170
-        ${restoreOpenh264}/bin/restore-openh264 "${cacheDirectory}/${expectedOpenh264Name}"
+        ${restoreOpenh264}/bin/restore-openh264 "${openh264CacheDirectory}/${expectedOpenh264Name}"
 
-        for LIBRARY in "${cacheDirectory}"/libopenh264-*-linux64.*.so; do
+        for LIBRARY in "${openh264CacheDirectory}"/libopenh264-*-linux64.*.so; do
           [ -e "$LIBRARY" ] || [ -L "$LIBRARY" ] || continue
           ${restoreOpenh264}/bin/restore-openh264 "$LIBRARY"
         done
 
-        ${pkgs.inotify-tools}/bin/inotifywait -m -q -e delete,moved_from --format '%f' "${cacheDirectory}" |
+        ${pkgs.inotify-tools}/bin/inotifywait -m -q -e delete,moved_from --format '%f' "${openh264CacheDirectory}" |
           while read -r name; do
             case "$name" in
               libopenh264-*-linux64.*.so)
-                ${restoreOpenh264}/bin/restore-openh264 "${cacheDirectory}/$name"
+                ${restoreOpenh264}/bin/restore-openh264 "${openh264CacheDirectory}/$name"
                 ;;
             esac
           done &
-        trap 'pkill -f "inotifywait.*${cacheDirectory}" 2>/dev/null' EXIT
+        trap 'pkill -f "inotifywait.*${openh264CacheDirectory}" 2>/dev/null' EXIT
 
         # Run Discord
         ${discordBinary}/bin/discord "$@"
