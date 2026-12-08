@@ -130,7 +130,6 @@ in {
     in {
       boot = {
         kernelModules = [
-          "ddcci_backlight"
           "i2c-dev"
         ];
         extraModulePackages = [
