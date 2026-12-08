@@ -120,9 +120,10 @@ in {
                     expansion = "nix run nixpkgs#%";
                     setCursor = true;
                   };
-                  nflu = "nix flake lock --update-input";
-                  nfluo = "nix flake lock --offline --update-input";
+                  nflu = "nix flake update";
+                  nfluo = "nix flake update --offline";
                   nfu = "nix flake update";
+                  nfuo = "nix flake update --offline";
                   npf = {
                     expansion = "nix hash convert --hash-algo sha256 --to sri (nix-prefetch-url --type sha256 %)";
                     setCursor = true;
