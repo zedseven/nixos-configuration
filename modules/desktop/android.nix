@@ -33,7 +33,7 @@ in {
     };
 
     home-manager.users.${userInfo.username}.home.packages = with pkgs; [
-      adbfs-rootless
+      #adbfs-rootless # No longer supported because it depends on `fuse2`, which was removed - https://github.com/nixos/nixpkgs/issues/523023
       android-studio
       android-tools
     ];
