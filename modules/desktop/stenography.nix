@@ -17,7 +17,7 @@ in {
 
   config = lib.mkIf cfg.enable {
     home-manager.users.${userInfo.username}.home.packages = [
-      pkgs.plover.dev
+      pkgs.plover
       inputs.self.packages.${system}.steno-drill
     ];
 
