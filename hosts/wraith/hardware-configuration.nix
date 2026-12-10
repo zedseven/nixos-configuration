@@ -21,21 +21,16 @@ in {
       kernelModules = [];
 
       luks.devices = {
-        crypt-key = {
-          device = "/dev/disk/by-uuid/5a87fc40-0e29-4575-b229-9c6186bea0d1";
-          preLVM = true;
-        };
+        crypt-key.device = "/dev/disk/by-uuid/5a87fc40-0e29-4575-b229-9c6186bea0d1";
 
         crypt-swap = {
           device = "/dev/disk/by-uuid/76e7e000-376d-4710-a05f-5e1e0df787b2";
           keyFile = "/dev/mapper/crypt-key";
-          preLVM = true;
         };
 
         crypt-root = {
           device = "/dev/disk/by-uuid/07e0d6c0-3452-4151-878b-55fa71078654";
           keyFile = "/dev/mapper/crypt-key";
-          preLVM = true;
         };
       };
     };

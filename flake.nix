@@ -23,12 +23,7 @@
     };
     agenix = {
       url = "github:ryantm/agenix";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        home-manager.follows = "home-manager";
-        darwin.follows = ""; # Not necessary on Linux
-        systems.follows = "systems";
-      };
+      inputs.nixpkgs.follows = "nixpkgs";
     };
     nh = {
       url = "github:nix-community/nh";
@@ -58,11 +53,8 @@
       url = "github:schizofox/schizofox";
       inputs = {
         nixpkgs.follows = "nixpkgs";
-        home-manager.follows = "home-manager";
         flake-compat.follows = "flake-compat";
         flake-parts.follows = "flake-parts";
-        searx-randomizer.follows = "searx-randomizer";
-        systems.follows = "systems";
       };
     };
     catppuccin = {
