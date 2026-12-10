@@ -12,7 +12,7 @@ in {
     nvidiaSettings = true;
     patch = {
       enable = true;
-      nvidiaPackage = config.boot.kernelPackages.nvidiaPackages.stable;
+      nvidiaPackage = config.boot.kernelPackages.nvidiaPackages.new_feature;
     };
   };
 
