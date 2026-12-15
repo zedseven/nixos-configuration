@@ -36,9 +36,10 @@
       # Defines the dependency of the ZFS `rpool` on `crypt-root`
       # The old way was setting `preLVM = true` on the LUKS devices, but that is now deprecated
       # The names of the services are `zfs-import-<ZFS_POOL>` and `systemd-cryptsetup@<LUKS_DEVICE>`, respectively
+      # systemd escapes hyphens in instance names with `\x2d`
       systemd.services."zfs-import-rpool" = {
-        after = ["systemd-cryptsetup@crypt-root.service"];
-        requires = ["systemd-cryptsetup@crypt-root.service"];
+        after = ["systemd-cryptsetup@crypt\\x2droot.service"];
+        requires = ["systemd-cryptsetup@crypt\\x2droot.service"];
       };
     };
 
