@@ -49,6 +49,7 @@ in {
           home-manager.users.${userInfo.username}.home.packages = with pkgs; [
             gamemode
             protonRun
+            protontricks
           ];
 
           custom = {
