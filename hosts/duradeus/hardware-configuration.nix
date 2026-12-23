@@ -38,8 +38,11 @@
       # The names of the services are `zfs-import-<ZFS_POOL>` and `systemd-cryptsetup@<LUKS_DEVICE>`, respectively
       # systemd escapes hyphens in instance names with `\x2d`
       systemd.services."zfs-import-rpool" = {
-        after = ["systemd-cryptsetup@crypt\\x2droot.service"];
-        requires = ["systemd-cryptsetup@crypt\\x2droot.service"];
+        after = [
+          "systemd-cryptsetup@crypt\\x2droot.service"
+          "dev-mapper-crypt\\x2droot.device"
+        ];
+        requires = ["dev-mapper-crypt\\x2droot.device"];
       };
     };
 
