@@ -54,6 +54,7 @@ in {
 
     loader.grub.enableCryptodisk = true;
     supportedFilesystems = ["zfs"];
+    zfs.forceImportRoot = false;
 
     kernelModules = ["kvm-intel"];
     extraModulePackages = [];

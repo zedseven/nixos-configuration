@@ -56,6 +56,7 @@
       "zfs"
       "ntfs"
     ];
+    zfs.forceImportRoot = false;
 
     kernelModules = [
       "kvm-amd"
