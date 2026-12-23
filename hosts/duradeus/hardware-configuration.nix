@@ -61,14 +61,9 @@
       "kvm-amd"
     ];
     kernelParams = [
-      "debug"
       "rd.systemd.show_status=true"
-      "rd.udev.log_level=info"
-      "systemd.journald.forward_to_console=1"
-      "systemd.log_target=console"
       "systemd.log_level=debug"
     ];
-    consoleLogLevel = 7;
   };
 
   fileSystems = {
