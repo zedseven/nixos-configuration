@@ -304,6 +304,29 @@ in {
             };
           };
 
+          # Restore a few things that simplefox removes
+          theme.extraUserChrome = ''
+            /* Restore the New Tab button */
+            #tabs-newtab-button {
+              display: flex !important;
+            }
+
+            /* Show the Close Tab button only on hover */
+            .tabbrowser-tab:not([pinned]):hover .tab-close-button {
+              display: flex !important;
+            }
+
+            /* Restore the URL bar search/history dropdown */
+            #urlbar[open] > .urlbarView {
+              display: block !important;
+            }
+
+            /* Restore the Back and Forward buttons */
+            #back-button, #forward-button {
+              display: flex !important;
+            }
+          '';
+
           search = {
             defaultSearchEngine = "DuckDuckGo";
             addEngines = [
