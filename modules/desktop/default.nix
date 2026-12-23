@@ -554,6 +554,7 @@ in {
         gtk.enable = true;
 
         home.pointerCursor = {
+          enable = true;
           name = "phinger-cursors-light";
           package = pkgs.phinger-cursors;
           size = lib.mkDefault 32;
