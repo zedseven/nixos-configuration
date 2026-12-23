@@ -343,16 +343,16 @@ in {
           programs = {
             fish.shellAbbrs = {
               alejandra = "purefmt";
-              b = "bat";
+              b = "bat --plain";
               batw = {
-                expansion = "bat (which %)";
+                expansion = "bat --plain (which %)";
                 setCursor = true;
               };
               bm = "batman";
               c = "cargo";
-              cat = "bat";
+              cat = "bat --plain";
               catw = {
-                expansion = "bat (which %)";
+                expansion = "bat --plain (which %)";
                 setCursor = true;
               };
               cb = "cargo build";
