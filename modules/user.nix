@@ -243,6 +243,7 @@ in {
         };
 
         catppuccin = {
+          autoEnable = true;
           enable = true;
           flavor = catppuccinFlavour;
         };
@@ -359,6 +360,7 @@ in {
           imports = [inputs.catppuccin.homeModules.catppuccin];
 
           catppuccin = {
+            autoEnable = true;
             enable = true;
             flavor = catppuccinFlavour;
           };
