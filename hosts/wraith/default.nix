@@ -172,13 +172,24 @@ in {
 
   networking = {
     hostId = "eff5369a";
-    supplicant.${networkInterfaceWirelessName}.configFile.path =
-      config.age.secrets."wpa_supplicant.conf".path;
     wireless = {
       enable = true;
       allowAuxiliaryImperativeNetworks = true;
       userControlled = true;
     };
+  };
+
+  environment.etc."wpa_supplicant/nixos.conf".source =
+    lib.mkForce
+    config.age.secrets."wpa_supplicant.conf".path;
+
+  # Required to allow `wpa_supplicant` to read its configuration, since the service is hardened
+  systemd.services.wpa_supplicant.serviceConfig = {
+    BindReadOnlyPaths = [
+      "/run/agenix"
+      "/run/agenix.d"
+      config.age.secrets."wpa_supplicant.conf".path
+    ];
   };
 
   hardware = {
