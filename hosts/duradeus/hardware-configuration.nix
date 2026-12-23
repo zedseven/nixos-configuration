@@ -60,10 +60,6 @@
     kernelModules = [
       "kvm-amd"
     ];
-    kernelParams = [
-      "rd.systemd.show_status=true"
-      "systemd.log_level=debug"
-    ];
   };
 
   fileSystems = {

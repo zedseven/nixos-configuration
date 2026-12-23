@@ -57,11 +57,6 @@ in {
 
     kernelModules = ["kvm-intel"];
     extraModulePackages = [];
-    kernelParams = [
-      "rd.systemd.show_status=true"
-      "systemd.log_level=debug"
-    ];
-
     resumeDevice = swapDevice;
   };
 
