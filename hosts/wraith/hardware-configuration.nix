@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  inputs,
   modulesPath,
   system,
   ...
@@ -45,6 +46,10 @@ in {
         ];
         requires = ["dev-mapper-crypt\\x2droot.device"];
       };
+
+      services.udev.packages = [
+        inputs.self.packages.${system}.luks-keyfile-raw-block-device-fix
+      ];
     };
 
     loader.grub.enableCryptodisk = true;

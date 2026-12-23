@@ -19,6 +19,7 @@
         dmenu = callPackage ./suckless/dmenu {};
         dwm = callPackage ./suckless/dwm {};
         lavalink = callPackage ./lavalink.nix {};
+        luks-keyfile-raw-block-device-fix = callPackage ./luks-keyfile-raw-block-device-fix.nix {};
         minecraft-server-fabric = callPackage ./minecraft-server-fabric {
           inherit minecraft-server-vanilla;
         };
