@@ -276,6 +276,15 @@ in {
           # Add `runBackup` as a high-priority program
           # The script `runBackupExternal` isn't added because it must be run with arguments
           custom.desktop.suckless.dwm.highPriorityPrograms = [runBackup.name];
+
+          # Fix the `fusermount` issue
+          # https://github.com/NixOS/nixpkgs/issues/582550#issuecomment-7179029005
+          security.wrappers.fusermount = {
+            source = "${pkgs.fuse}/bin/fusermount3";
+            owner = "root";
+            group = "root";
+            setuid = true;
+          };
         }
         (lib.mkIf cfg.scheduled.enable {
           systemd = {
