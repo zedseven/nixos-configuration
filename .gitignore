@@ -6,3 +6,6 @@
 
 # Host selection
 /configuration.nix
+
+# Temporary build result symlink
+/result
