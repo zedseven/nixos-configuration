@@ -300,7 +300,6 @@ in {
               "{74145f27-f039-47ce-a470-a662b129930a}".install_url = "https://addons.mozilla.org/firefox/downloads/latest/clearurls/latest.xpi"; # Clear URLs
               "sponsorBlockerBETA@ajay.app".install_url = "https://github.com/ajayyy/SponsorBlock/releases/latest/download/FirefoxSignedInstaller.xpi"; # SponsorBlock Beta
               "keefox@chris.tomlinson".install_url = "https://addons.mozilla.org/firefox/downloads/latest/keefox/latest.xpi"; # Kee
-              "@vivaldi-fox".install_url = "https://addons.mozilla.org/firefox/downloads/latest/vivaldifox/latest.xpi"; # VivaldiFox
               "{aecec67f-0d10-4fa7-b7c7-609a2db280cf}".install_url = "https://addons.mozilla.org/firefox/downloads/latest/violentmonkey/latest.xpi"; # ViolentMonkey
               "{58204f8b-01c2-4bbc-98f8-9a90458fd9ef}".install_url = "https://addons.mozilla.org/firefox/downloads/latest/blocktube/latest.xpi"; # BlockTube
             };
