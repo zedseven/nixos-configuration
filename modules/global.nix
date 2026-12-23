@@ -60,14 +60,14 @@ in {
             "nix-command"
             "flakes"
           ];
+          nix-path = nixPath; # https://github.com/NixOS/nix/issues/8890#issuecomment-1703988345
           trusted-users = ["@wheel"]; # Trust any user with `sudo` privileges to update the Nix configuration
         };
         gc = {
           automatic = true;
           dates = "monthly";
-          options = "--delete-older-than 31d";
+          options = "--delete-older-than 186d";
         };
-        settings.nix-path = nixPath; # https://github.com/NixOS/nix/issues/8890#issuecomment-1703988345
       };
 
       # Prevent users and groups from being modified at runtime
