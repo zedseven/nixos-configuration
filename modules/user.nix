@@ -305,7 +305,7 @@ in {
             };
           };
 
-          # Restore a few things that simplefox removes
+          # Restore a few things that simplefox removes, and customise the look a bit
           theme.extraUserChrome = ''
             /* Restore the New Tab button */
             #tabs-newtab-button {
@@ -325,6 +325,19 @@ in {
             /* Restore the Back and Forward buttons */
             #back-button, #forward-button {
               display: flex !important;
+            }
+
+            /* Restore tab favicons */
+            .tabbrowser-tab:not([pinned]) .tab-icon-image {
+              display: flex !important;
+              width: 13.6px !important; /* 85% of the default, 16px */
+              height: 13.6px !important;
+            }
+
+            /* Reduce horizontal padding inside tabs to show more title text */
+            .tabbrowser-tab:not([pinned]) .tab-content {
+              padding-left: 4px !important; /* the default is 8px */
+              padding-right: 6px !important;
             }
           '';
 
