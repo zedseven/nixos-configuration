@@ -58,10 +58,20 @@ in {
 
       users.users.${userInfo.username}.packages = with pkgs; [
         inputs.self.packages.${system}.rawtherapee
+        (darktable.override {
+          # https://www.darktable.org/2026/06/meet-darktable-5.6-ai-tools/
+          withAi = true;
+        })
         dnglab
         exiftool
         serveCameraExportsDir
         unftp
+      ];
+
+      # Add the programs as high-priority
+      custom.desktop.suckless.dwm.highPriorityPrograms = [
+        "darktable"
+        "rawtherapee"
       ];
     }
   );
