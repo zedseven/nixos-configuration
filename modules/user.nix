@@ -261,6 +261,8 @@ in {
             };
             "browser.tabs.tabMinWidth" = 0;
             "browser.urlbar.update2.engineAliasRefresh" = true;
+            "devtools.chrome.enabled" = true;
+            "devtools.debugger.remote-enabled" = true;
             "devtools.theme" = "dark";
             "extensions.activeThemeID" = "firefox-compact-dark@mozilla.org";
             "extensions.pocket.enabled" = false;
