@@ -45,6 +45,7 @@ in {
   config = let
     homeDirectory = "/home/${userInfo.username}";
     catppuccinFlavour = "mocha";
+    catppuccinAccent = "sapphire";
   in
     lib.mkMerge [
       # Minimal
@@ -247,6 +248,7 @@ in {
           autoEnable = true;
           enable = true;
           flavor = catppuccinFlavour;
+          accent = catppuccinAccent;
         };
 
         programs.schizofox = {
@@ -386,6 +388,7 @@ in {
             autoEnable = true;
             enable = true;
             flavor = catppuccinFlavour;
+            accent = catppuccinAccent;
           };
 
           programs = {
