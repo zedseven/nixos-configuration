@@ -378,7 +378,7 @@ in {
 
               /* Dim the URL bar popup colour */
               .urlbarView-row[selected] {
-                background-color: ${(dimColour (fromCatppuccinPalette config.catppuccin.accent) 60)} !important;
+                background-color: ${(dimColour (fromCatppuccinPalette config.catppuccin.accent) 45)} !important;
               }
             '';
           };
