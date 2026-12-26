@@ -15,25 +15,25 @@ fetchFromGitHub: let
   };
 in {
   dwm.catppuccin = let
-    dwmFromPalette = palette: {
+    dwmFromPalette = palette: accent: {
       grey1 = catppuccinPalettes.${palette}.base;
       grey2 = catppuccinPalettes.${palette}.surface0;
       grey3 = catppuccinPalettes.${palette}.surface2;
       grey4 = catppuccinPalettes.${palette}.text;
-      active = catppuccinPalettes.${palette}.sapphire;
+      active = catppuccinPalettes.${palette}.${accent};
     };
   in
     schemeForCatppuccinPalettes dwmFromPalette;
 
   dmenu.catppuccin = let
     # Based on https://github.com/catppuccin/dmenu
-    dmenuFromPalette = palette: {
+    dmenuFromPalette = palette: accent: {
       normalForeground = catppuccinPalettes.${palette}.text;
       normalBackground = catppuccinPalettes.${palette}.base;
       selectedForeground = catppuccinPalettes.${palette}.base;
-      selectedBackground = catppuccinPalettes.${palette}.sapphire;
+      selectedBackground = catppuccinPalettes.${palette}.${accent};
       outForeground = catppuccinPalettes.${palette}.crust;
-      outBackground = catppuccinPalettes.${palette}.sapphire;
+      outBackground = catppuccinPalettes.${palette}.${accent};
       highlightForeground = catppuccinPalettes.${palette}.red;
       highPriorityForeground = catppuccinPalettes.${palette}.text;
       highPriorityBackground = catppuccinPalettes.${palette}.surface0;

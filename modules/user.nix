@@ -670,7 +670,7 @@ in {
                   family = fontFamily;
                   pixelSize = 14;
                 };
-                colours = colourSchemes.dwm.catppuccin.${catppuccinFlavour};
+                colours = colourSchemes.dwm.catppuccin.${catppuccinFlavour} config.catppuccin.accent;
               };
               dmenu = {
                 prompt = "launch ";
@@ -678,7 +678,7 @@ in {
                   family = fontFamily;
                   pixelSize = 14;
                 };
-                colours = colourSchemes.dmenu.catppuccin.${catppuccinFlavour};
+                colours = colourSchemes.dmenu.catppuccin.${catppuccinFlavour} config.catppuccin.accent;
               };
               slock = {
                 failOnClear = true;
