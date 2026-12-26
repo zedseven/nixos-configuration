@@ -46,7 +46,7 @@ in {
     homeDirectory = "/home/${userInfo.username}";
     colourSchemePalettes = import ../constants/colour-scheme-palettes.nix;
     catppuccinFlavour = "mocha";
-    catppuccinAccent = "sapphire";
+    catppuccinAccent = "peach";
   in
     lib.mkMerge [
       # Minimal
