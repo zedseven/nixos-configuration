@@ -261,7 +261,7 @@ in {
             "devtools.theme" = "dark";
             "extensions.activeThemeID" = "firefox-compact-dark@mozilla.org";
             "extensions.pocket.enabled" = false;
-            "font.name.monospace.x-western" = "Intel One Mono"; # intel-one-mono
+            "font.name.monospace.x-western" = "Intel One Mono"; # `intel-one-mono`
             "general.autoScroll" = true;
             "general.smoothScroll" = true;
             "reader.color_scheme" = "dark";
@@ -327,6 +327,11 @@ in {
               display: flex !important;
             }
 
+            /* Restore the hamburger menu button */
+            #PanelUI-button {
+              display: flex !important;
+            }
+
             /* Restore tab favicons */
             .tabbrowser-tab:not([pinned]) .tab-icon-image {
               display: flex !important;
@@ -338,6 +343,11 @@ in {
             .tabbrowser-tab:not([pinned]) .tab-content {
               padding-left: 4px !important; /* the default is 8px */
               padding-right: 6px !important;
+            }
+
+            /* Restore the "Close Multiple Tabs" context menu options */
+            #context_closeTabOptions {
+              display: flex !important;
             }
           '';
 
