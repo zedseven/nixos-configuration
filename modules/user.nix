@@ -44,6 +44,7 @@ in {
 
   config = let
     homeDirectory = "/home/${userInfo.username}";
+    colourSchemePalettes = import ../constants/colour-scheme-palettes.nix;
     catppuccinFlavour = "mocha";
     catppuccinAccent = "sapphire";
   in
@@ -308,50 +309,77 @@ in {
           };
 
           # Restore a few things that simplefox removes, and customise the look a bit
-          theme.extraUserChrome = ''
-            /* Restore the New Tab button */
-            #tabs-newtab-button {
-              display: flex !important;
-            }
+          theme = let
+            withoutHexTag = colourHex: lib.removePrefix "#" colourHex;
+            fromCatppuccinPalette = colourName: withoutHexTag colourSchemePalettes.catppuccin.${catppuccinFlavour}.${colourName};
+            dimColour = colourHex: dimPercentage: let
+              readColourChannel = channelIndex:
+                lib.trivial.fromHexString (builtins.substring (channelIndex * 2) 2 (withoutHexTag colourHex));
+              scaleChannel = channelValue: (channelValue * (100 - dimPercentage)) / 100;
+              toHexByte = value: lib.strings.fixedWidthString 2 "0" (lib.trivial.toHexString value);
+            in
+              "#"
+              + toHexByte (scaleChannel (readColourChannel 0))
+              + toHexByte (scaleChannel (readColourChannel 1))
+              + toHexByte (scaleChannel (readColourChannel 2));
+          in {
+            colors = {
+              primary = fromCatppuccinPalette config.catppuccin.accent;
+              foreground = fromCatppuccinPalette "text";
+              background = fromCatppuccinPalette "base";
+              background-darker = fromCatppuccinPalette "mantle";
+            };
 
-            /* Show the Close Tab button only on hover */
-            .tabbrowser-tab:not([pinned]):hover .tab-close-button {
-              display: flex !important;
-            }
+            extraUserChrome = ''
+              /* Restore the New Tab button */
+              #tabs-newtab-button {
+                display: flex !important;
+              }
 
-            /* Restore the URL bar search/history dropdown */
-            #urlbar[open] > .urlbarView {
-              display: block !important;
-            }
+              /* Show the Close Tab button only on hover */
+              .tabbrowser-tab:not([pinned]):hover .tab-close-button {
+                display: flex !important;
+              }
 
-            /* Restore the Back and Forward buttons */
-            #back-button, #forward-button {
-              display: flex !important;
-            }
+              /* Restore the URL bar search/history dropdown */
+              #urlbar[open] > .urlbarView {
+                display: block !important;
+              }
 
-            /* Restore the hamburger menu button */
-            #PanelUI-button {
-              display: flex !important;
-            }
+              /* Restore the Back and Forward buttons */
+              #back-button, #forward-button {
+                display: flex !important;
+              }
 
-            /* Restore tab favicons */
-            .tabbrowser-tab:not([pinned]) .tab-icon-image {
-              display: flex !important;
-              width: 13.6px !important; /* 85% of the default, 16px */
-              height: 13.6px !important;
-            }
+              /* Restore the hamburger menu button */
+              #PanelUI-button {
+                display: flex !important;
+              }
 
-            /* Reduce horizontal padding inside tabs to show more title text */
-            .tabbrowser-tab:not([pinned]) .tab-content {
-              padding-left: 4px !important; /* the default is 8px */
-              padding-right: 6px !important;
-            }
+              /* Restore tab favicons */
+              .tabbrowser-tab:not([pinned]) .tab-icon-image {
+                display: flex !important;
+                width: 13.6px !important; /* 85% of the default, 16px */
+                height: 13.6px !important;
+              }
 
-            /* Restore the "Close Multiple Tabs" context menu options */
-            #context_closeTabOptions {
-              display: flex !important;
-            }
-          '';
+              /* Reduce horizontal padding inside tabs to show more title text */
+              .tabbrowser-tab:not([pinned]) .tab-content {
+                padding-left: 4px !important; /* the default is 8px */
+                padding-right: 6px !important;
+              }
+
+              /* Restore the "Close Multiple Tabs" context menu options */
+              #context_closeTabOptions {
+                display: flex !important;
+              }
+
+              /* Dim the URL bar popup colour */
+              .urlbarView-row[selected] {
+                background-color: ${(dimColour (fromCatppuccinPalette config.catppuccin.accent) 60)} !important;
+              }
+            '';
+          };
 
           search = {
             defaultSearchEngine = "DuckDuckGo";
