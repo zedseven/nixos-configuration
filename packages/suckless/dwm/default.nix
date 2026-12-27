@@ -35,8 +35,8 @@ stdenv.mkDerivation {
   src = fetchFromGitHub {
     owner = "zedseven";
     repo = "dwm";
-    rev = "732d9b503ad97c7d0c01df81041fad1a430bf663";
-    hash = "sha256-kl6AUnuyGt9aGSl/XosN3QP9/ER+fWqtOK+nqSzirOY=";
+    rev = "a1976d9fd7b3708586b3385be77643c98291d655";
+    hash = "sha256-bXkjllNzPAP1msQcYVYhWM/w6nW2eJMe/Yqw2L+QoPk=";
   };
 
   strictDeps = true;
