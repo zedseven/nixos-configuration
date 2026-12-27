@@ -483,6 +483,7 @@ in {
         "reboot"
         "shutdown-now"
         "slock"
+        "spotify"
         "sshot"
         "wake-x-displays"
       ];
@@ -524,6 +525,7 @@ in {
             seahorse # For GPG keystore management
             serveKeePassDir
             slstatus
+            spotify
             st
           ]
           ++ [
