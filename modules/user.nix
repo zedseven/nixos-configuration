@@ -99,33 +99,33 @@ in {
 
               fish = {
                 enable = true;
-                shellAbbrs = {
-                  bottom = "btm --regex --free_arc";
+                shellAbbrs = rec {
+                  bottom = btm;
                   btm = "btm --regex --free_arc";
                   cp = "cp --interactive";
                   du = "dust";
                   e = "exit";
                   hibernate = "systemctl hibernate";
                   ifconfig = "ip addr";
-                  ipconfig = "ip addr";
+                  ipconfig = ifconfig;
                   kill = "kill -9";
                   killall = "killall -9";
-                  ldd = "libtree -v --path";
+                  ldd = libtree;
                   less = "less --raw-control-chars";
                   libtree = "libtree -v --path";
-                  ll = "eza -lag --group-directories-first --mounts --git";
-                  llt = "eza -lag --group-directories-first --mounts --git --tree";
+                  ll = "${ls} --long --group --all";
+                  llt = "${ll} --tree";
                   ls = "eza --group-directories-first --mounts --git";
-                  lt = "eza -lg --group-directories-first --mounts --git --tree";
+                  lt = "${ls} --long --group --tree";
                   mv = "mv --interactive";
                   n = {
                     expansion = "nix run nixpkgs#%";
                     setCursor = true;
                   };
-                  nflu = "nix flake update";
-                  nfluo = "nix flake update --offline";
+                  nflu = nfu;
+                  nfluo = nfuo;
                   nfu = "nix flake update";
-                  nfuo = "nix flake update --offline";
+                  nfuo = "${nfu} --offline";
                   npf = {
                     expansion = "nix hash convert --hash-algo sha256 --to sri (nix-prefetch-url --type sha256 %)";
                     setCursor = true;
@@ -142,17 +142,17 @@ in {
                   };
                   poweroff = "systemctl poweroff";
                   procs = "procs --tree";
-                  ps = "procs --tree";
+                  ps = procs;
                   reboot = "systemctl reboot";
                   rg = "rg --pretty --smart-case --stats";
                   s = "sudo";
                   shutdown = "shutdown -h now";
-                  top = "btm --regex --free_arc";
+                  top = btm;
                   v = "nvim";
-                  "v." = "nvim .";
-                  vi = "nvim";
-                  vim = "nvim";
-                  w = "clear";
+                  "v." = "${v} .";
+                  vi = v;
+                  vim = v;
+                  w = "clear"; # For "wipe"
                 };
                 interactiveShellInit = ''
                   set fish_greeting
@@ -422,67 +422,65 @@ in {
           };
 
           programs = {
-            fish.shellAbbrs = {
-              alejandra = "purefmt";
+            fish.shellAbbrs = rec {
+              alejandra = fmt;
               b = "bat --plain";
               batw = {
-                expansion = "bat --plain (which %)";
+                expansion = "${b} (which %)";
                 setCursor = true;
               };
               bm = "batman";
               c = "cargo";
-              cat = "bat --plain";
-              catw = {
-                expansion = "bat --plain (which %)";
-                setCursor = true;
-              };
+              cat = b;
+              catw = batw;
               cb = "cargo build";
-              cbr = "cargo build --release";
+              cbr = "${cb} --release";
               cc = "cargo clippy";
               cd = "z";
               cdd = "cargo doc";
-              cdda = "cargo doc --all-features";
-              cddar = "cargo doc --all-features --release";
-              cddars = "cargo doc --all-features --release --open";
-              cddas = "cargo doc --all-features --open";
-              cddr = "cargo doc --release";
-              cddrs = "cargo doc --release --open";
-              cdds = "cargo doc --open";
+              cdda = "${cdd} --all-features";
+              cddar = "${cdda} --release";
+              cddars = "${cddar} --open";
+              cddas = "${cdda} --open";
+              cddr = "${cdd} --release";
+              cddrs = "${cddr} --open";
+              cdds = "${cdd} --open";
               ce = "cargo expand --color=always --theme=OneHalfDark";
               cf = "cargo fmt --all";
-              cfc = "cargo fmt --all --check";
+              cfc = "${cf} --check";
               cl = "cargo clean";
               cm = "cargo miri";
-              cmr = "cargo miri run";
-              cmrr = "cargo miri ruh --release";
-              cmt = "cargo miri test";
-              cmtr = "cargo miri test --release";
+              cmr = "${cm} run";
+              cmrr = "${cmr} --release";
+              cmt = "${cm} test";
+              cmtr = "${cmt} --release";
               cn = "cargo generate";
-              cng = "cargo generate general --define username=zedseven --name";
+              cng = "${cn} general --define username=zedseven --name";
               cql = "cargo license --color=always";
-              cqla = "cargo license --color=always --authors";
-              cqo = "cargo outdated --color=always --root-deps-only";
-              cqof = "cargo outdated --color=always";
+              cqla = "${cql} --authors";
+              cqo = "${cqof} --root-deps-only";
+              cqof = "cargo outdated --color=always"; # For "full"
               cqu = "cargo update --color=always";
               cr = "cargo run";
-              crr = "cargo run --release";
+              crr = "${cr} --release";
               ct = "cargo test";
-              ctd = "cargo test --doc";
-              ctns = "cargo nono check && cargo build --target wasm32-unknown-unknown";
-              ctr = "cargo test --release";
+              ctd = "${ct} --doc";
+              ctns = "cargo nono check && ${cb} --target wasm32-unknown-unknown";
+              ctr = "${ct} --release";
               ctt = "cargo tree";
-              cttd = "cargo tree --duplicates";
+              cttd = "${ctt} --duplicates";
               deadnix = "deadnix --hidden --fail";
               fmt = "purefmt";
               g = "git";
               ga = "git add";
-              gap = "git add --patch";
+              gap = "${ga} --patch";
               gb = "git branch";
+              gbr = "${gb} --remotes";
               gc = "git commit --gpg-sign --message";
               gd = "git diff";
-              gds = "git diff --staged";
+              gds = "${gd} --staged";
               ge = "git checkout";
-              geb = "git checkout -b";
+              geb = "${ge} -b";
               gf = "git fetch --all";
               gg = "git merge --no-ff";
               gh = "git cherry-pick -x --edit";
@@ -491,32 +489,32 @@ in {
               gm = "git remote";
               go = "git clone";
               gp = "git push";
-              gpu = "git push --set-upstream";
+              gpu = "${gp} --set-upstream";
               gr = "git reset";
               grao = "git remote add origin";
               gs = "git status";
-              gsd = "git diff && git status";
+              gsd = "${gd} && ${gs}";
               gu = "git pull";
               gx = "git update-index --chmod=+x";
               gy = "git apply";
               m = "miniserve --verbose";
-              "m." = "miniserve --verbose .";
-              mu = "miniserve --verbose --upload-files .";
-              "mu." = "miniserve --verbose --upload-files . .";
-              man = "batman";
+              "m." = "${m} .";
+              mu = "${m} --upload-files .";
+              "mu." = "${mu} .";
+              man = bm;
               rg-non-ascii = "rg --pretty --stats '[^\\x00-\\x7f]+'";
               sc = "maim";
-              scs = "maim --select";
-              t = "tldr";
+              scs = "${sc} --select";
+              t = tealdeer;
               tealdeer = "tldr";
               tracert = "traceroute";
               whichr = {
                 expansion = "realpath (which %)";
                 setCursor = true;
               };
-              youtube-dl = "yt-dlp --format bestvideo+bestaudio/best --live-from-start --embed-metadata --embed-chapters --embed-subs --sub-langs all --embed-thumbnail --no-embed-info-json";
+              youtube-dl = yt-dlp;
               yt-dlp = "yt-dlp --format bestvideo+bestaudio/best --live-from-start --embed-metadata --embed-chapters --embed-subs --sub-langs all --embed-thumbnail --no-embed-info-json";
-              ytd = "yt-dlp --format bestvideo+bestaudio/best --live-from-start --embed-metadata --embed-chapters --embed-subs --sub-langs all --embed-thumbnail --no-embed-info-json";
+              ytd = yt-dlp;
             };
 
             bat = {
