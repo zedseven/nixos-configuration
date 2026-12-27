@@ -32,11 +32,20 @@ in {
       };
       ageIdentityPaths = let
         defaultAgeIdentityDir = "/etc/ssh";
+        persistedPaths = lib.unique (
+          cfg.persist.paths ++ config.environment.persistence.${cfg.persist.mirrorRoot}.directories
+        );
       in {
         enable = mkOption {
           description = "Whether to set `age.identityPaths`.";
           type = types.bool;
-          default = lib.any (path: lib.hasPrefix defaultAgeIdentityDir path) cfg.persist.paths; # Enable automatically if the path list contains the default age identity path
+          # Enable automatically if the path list contains the default age identity path
+          default =
+            lib.any (
+              persistedPath:
+                defaultAgeIdentityDir == persistedPath || lib.hasPrefix (persistedPath + "/") defaultAgeIdentityDir
+            )
+            persistedPaths;
         };
         identityPaths = mkOption {
           description = "The paths to the age identities to use.";
