@@ -47,6 +47,7 @@ in {
     colourSchemePalettes = import ../constants/colour-scheme-palettes.nix;
     catppuccinFlavour = "mocha";
     catppuccinAccent = "peach";
+    withoutComplexAttrs = attrSet: lib.filterAttrs (_: value: builtins.isString value) attrSet;
   in
     lib.mkMerge [
       # Minimal
@@ -94,69 +95,76 @@ in {
               language.base = config.i18n.defaultLocale;
             };
 
-            programs = {
+            programs = let
+              fishAbbrs = rec {
+                bottom = btm;
+                btm = "btm --regex --free_arc";
+                cp = "cp --interactive";
+                du = "dust";
+                e = "exit";
+                hibernate = "systemctl hibernate";
+                ifconfig = "ip addr";
+                ipconfig = ifconfig;
+                kill = "kill -9";
+                killall = "killall -9";
+                ldd = libtree;
+                less = "less --raw-control-chars";
+                libtree = "libtree -v --path";
+                ll = "${ls} --long --group --all";
+                llt = "${ll} --tree";
+                ls = "eza --group-directories-first --mounts --git";
+                lt = "${ls} --long --group --tree";
+                mv = "mv --interactive";
+                n = {
+                  expansion = "nix run nixpkgs#%";
+                  setCursor = true;
+                };
+                nflu = nfu;
+                nfluo = nfuo;
+                nfu = "nix flake update";
+                nfuo = "${nfu} --offline";
+                npf = {
+                  expansion = "nix hash convert --hash-algo sha256 --to sri (nix-prefetch-url --type sha256 %)";
+                  setCursor = true;
+                };
+                npl = "nh os repl";
+                nrb = "git diff --quiet && nh os boot --ask -- --keep-going"; # `git diff --quiet` is to prevent switching to a dirty configuration
+                nrs = "git diff --quiet && nh os switch --ask -- --keep-going";
+                nrt = "nh os test --verbose -- --keep-going --show-trace";
+                nrta = "nh os test --verbose --ask -- --keep-going --show-trace";
+                nrtd = "nh os test --verbose --dry -- --keep-going --show-trace";
+                ns = {
+                  expansion = "nix shell nixpkgs#%";
+                  setCursor = true;
+                };
+                poweroff = "systemctl poweroff";
+                procs = "procs --tree";
+                ps = procs;
+                reboot = "systemctl reboot";
+                rg = "rg --pretty --smart-case --stats";
+                s = "sudo";
+                shutdown = "shutdown -h now";
+                top = btm;
+                v = "nvim";
+                "v." = "${v} .";
+                vi = v;
+                vim = v;
+                w = "clear"; # For "wipe"
+              };
+            in {
               home-manager.enable = true;
 
               fish = {
                 enable = true;
-                shellAbbrs = rec {
-                  bottom = btm;
-                  btm = "btm --regex --free_arc";
-                  cp = "cp --interactive";
-                  du = "dust";
-                  e = "exit";
-                  hibernate = "systemctl hibernate";
-                  ifconfig = "ip addr";
-                  ipconfig = ifconfig;
-                  kill = "kill -9";
-                  killall = "killall -9";
-                  ldd = libtree;
-                  less = "less --raw-control-chars";
-                  libtree = "libtree -v --path";
-                  ll = "${ls} --long --group --all";
-                  llt = "${ll} --tree";
-                  ls = "eza --group-directories-first --mounts --git";
-                  lt = "${ls} --long --group --tree";
-                  mv = "mv --interactive";
-                  n = {
-                    expansion = "nix run nixpkgs#%";
-                    setCursor = true;
-                  };
-                  nflu = nfu;
-                  nfluo = nfuo;
-                  nfu = "nix flake update";
-                  nfuo = "${nfu} --offline";
-                  npf = {
-                    expansion = "nix hash convert --hash-algo sha256 --to sri (nix-prefetch-url --type sha256 %)";
-                    setCursor = true;
-                  };
-                  npl = "nh os repl";
-                  nrb = "git diff --quiet && nh os boot --ask -- --keep-going"; # `git diff --quiet` is to prevent switching to a dirty configuration
-                  nrs = "git diff --quiet && nh os switch --ask -- --keep-going";
-                  nrt = "nh os test --verbose -- --keep-going --show-trace";
-                  nrta = "nh os test --verbose --ask -- --keep-going --show-trace";
-                  nrtd = "nh os test --verbose --dry -- --keep-going --show-trace";
-                  ns = {
-                    expansion = "nix shell nixpkgs#%";
-                    setCursor = true;
-                  };
-                  poweroff = "systemctl poweroff";
-                  procs = "procs --tree";
-                  ps = procs;
-                  reboot = "systemctl reboot";
-                  rg = "rg --pretty --smart-case --stats";
-                  s = "sudo";
-                  shutdown = "shutdown -h now";
-                  top = btm;
-                  v = "nvim";
-                  "v." = "${v} .";
-                  vi = v;
-                  vim = v;
-                  w = "clear"; # For "wipe"
-                };
+                shellAbbrs = fishAbbrs;
                 interactiveShellInit = ''
                   set fish_greeting
                 '';
+              };
+
+              bash = {
+                enable = true;
+                shellAliases = withoutComplexAttrs fishAbbrs;
               };
 
               starship = {
@@ -421,8 +429,8 @@ in {
             accent = catppuccinAccent;
           };
 
-          programs = {
-            fish.shellAbbrs = rec {
+          programs = let
+            fishAbbrs = rec {
               alejandra = fmt;
               b = "bat --plain";
               batw = {
@@ -516,6 +524,10 @@ in {
               yt-dlp = "yt-dlp --format bestvideo+bestaudio/best --live-from-start --embed-metadata --embed-chapters --embed-subs --sub-langs all --embed-thumbnail --no-embed-info-json";
               ytd = yt-dlp;
             };
+          in {
+            fish.shellAbbrs = fishAbbrs;
+
+            bash.shellAliases = withoutComplexAttrs fishAbbrs;
 
             bat = {
               enable = true;
