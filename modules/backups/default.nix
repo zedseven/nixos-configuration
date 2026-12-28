@@ -2,8 +2,10 @@
   config,
   pkgs,
   lib,
+  inputs,
   hostname,
   userInfo,
+  system,
   ...
 }: let
   cfg = config.custom.backups;
@@ -46,7 +48,7 @@ in {
     };
     maxAutomaticBackupCores = mkOption {
       description = ''
-        The maximum number of cores for automatic backups to use. A value of 0 implies no limit.
+        The maximum number of cores for automatic backups to use. Use a value of 0 to have no limit.
 
         See https://restic.readthedocs.io/en/stable/047_tuning_parameters.html for more information.
       '';
@@ -138,7 +140,8 @@ in {
       # Used for executing automatic backups of the whole system
       runBackup = pkgs.writeShellScriptBin "run-backup" ''
         # Constants
-        TREES_DIR="$(mktemp -d)"
+        TREES_DIR="$(mktemp --directory)"
+        NIX_FILE_LIST="$(mktemp)"
         RESTIC_EXCLUDE_FILE_GLOBAL="${excludeFileGlobal}"
         RESTIC_EXCLUDE_FILE_EXTRA="${excludeFileExtra}"
         RESTIC_HOSTNAME="${hostname}"
@@ -158,6 +161,17 @@ in {
         ${lib.optionalString (cfg.maxAutomaticBackupCores > 0) (
           "export GOMAXPROCS=" + (builtins.toString cfg.maxAutomaticBackupCores)
         )}
+
+        # Backup the Nix store for the current system
+        # It's done this way instead of including `/nix/store` in the backup below so that
+        # the necessary Nix database entries are included
+        # It's performed first so that the `latest` backup refers to the more generally useful
+        # directory backup
+        ${
+          inputs.self.packages.${system}.list-all-nix-store-items
+        }/bin/list-all-nix-store-items "$NIX_FILE_LIST"
+        # `ARG_MAX` may be a limiting factor for this, but for now, it seems to be okay
+        ${pkgs.nix}/bin/nix-store --export $(cat "$NIX_FILE_LIST") | ${pkgs.restic}/bin/restic backup --stdin --stdin-filename="nixos-system-closure-complete.nix-export" --host="$RESTIC_HOSTNAME"
 
         # Directories to Backup
         declare -a BACKUP_SPECS=(
@@ -208,7 +222,7 @@ in {
         fi
 
         # Constants
-        TREES_DIR="$(mktemp -d)"
+        TREES_DIR="$(mktemp --directory)"
         RESTIC_EXCLUDE_FILE_GLOBAL="${excludeFileGlobal}"
 
         # Environment Variables
