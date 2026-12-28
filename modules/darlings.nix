@@ -33,7 +33,7 @@ in {
       ageIdentityPaths = let
         defaultAgeIdentityDir = "/etc/ssh";
         persistedPaths = lib.unique (
-          cfg.persist.paths ++ config.environment.persistence.${cfg.persist.mirrorRoot}.directories
+          cfg.persist.paths ++ (config.environment.persistence.${cfg.persist.mirrorRoot}.directories or [])
         );
       in {
         enable = mkOption {
