@@ -128,11 +128,11 @@ in {
                   setCursor = true;
                 };
                 npl = "nh os repl";
-                nrb = "git diff --quiet && nh os boot --ask -- --keep-going"; # `git diff --quiet` is to prevent switching to a dirty configuration
-                nrs = "git diff --quiet && nh os switch --ask -- --keep-going";
-                nrt = "nh os test --verbose -- --keep-going --show-trace";
-                nrta = "nh os test --verbose --ask -- --keep-going --show-trace";
-                nrtd = "nh os test --verbose --dry -- --keep-going --show-trace";
+                nrb = "git diff --quiet && nh os boot --diff full --ask -- --keep-going"; # `git diff --quiet` is to prevent switching to a dirty configuration
+                nrs = "git diff --quiet && nh os switch --diff full --ask -- --keep-going";
+                nrt = "nh os test --diff full --verbose -- --keep-going --show-trace";
+                nrta = "nh os test --diff full --verbose --ask -- --keep-going --show-trace";
+                nrtd = "nh os test --diff full --verbose --dry -- --keep-going --show-trace";
                 ns = {
                   expansion = "nix shell nixpkgs#%";
                   setCursor = true;
