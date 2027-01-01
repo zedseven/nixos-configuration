@@ -46,7 +46,6 @@ in {
     homeDirectory = "/home/${userInfo.username}";
     colourSchemePalettes = import ../constants/colour-scheme-palettes.nix;
     catppuccinFlavour = "mocha";
-    catppuccinAccent = "peach";
     withoutComplexAttrs = attrSet: lib.filterAttrs (_: value: builtins.isString value) attrSet;
   in
     lib.mkMerge [
@@ -256,8 +255,9 @@ in {
         catppuccin = {
           autoEnable = true;
           enable = true;
-          flavor = catppuccinFlavour;
-          accent = catppuccinAccent;
+          flavor = "mocha";
+          # https://github.com/catppuccin/catppuccin?tab=readme-ov-file#-palette
+          accent = lib.mkDefault "sky";
         };
 
         programs.schizofox = {
@@ -425,8 +425,8 @@ in {
           catppuccin = {
             autoEnable = true;
             enable = true;
-            flavor = catppuccinFlavour;
-            accent = catppuccinAccent;
+            flavor = config.catppuccin.flavor;
+            accent = config.catppuccin.accent;
           };
 
           programs = let

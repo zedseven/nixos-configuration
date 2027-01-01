@@ -180,6 +180,8 @@ in {
     virtualisation.enable = true;
   };
 
+  catppuccin.accent = lib.mkForce "peach";
+
   networking = {
     hostId = "c4f086eb";
     wireless = {

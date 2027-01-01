@@ -170,6 +170,8 @@ in {
     "vboxusers"
   ];
 
+  catppuccin.accent = lib.mkForce "mauve";
+
   networking = {
     hostId = "eff5369a";
     wireless = {
