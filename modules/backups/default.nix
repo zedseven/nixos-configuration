@@ -145,6 +145,9 @@ in {
         RESTIC_EXCLUDE_FILE_GLOBAL="${excludeFileGlobal}"
         RESTIC_EXCLUDE_FILE_EXTRA="${excludeFileExtra}"
         RESTIC_HOSTNAME="${hostname}"
+        # It uses `current-system` instead of `booted-system` because the latter may not change
+        # when servers are updated without rebooting
+        NIX_CLOSURE="/run/current-system"
 
         # Environment Variables
         export RESTIC_REPOSITORY="${repository}"
@@ -167,11 +170,14 @@ in {
         # the necessary Nix database entries are included
         # It's performed first so that the `latest` backup refers to the more generally useful
         # directory backup
+        NIX_EXPORT_FILENAME=$(${pkgs.coreutils}/bin/readlink -f "$NIX_CLOSURE" 2>/dev/null | ${pkgs.findutils}/bin/xargs -r ${pkgs.coreutils}/bin/basename 2>/dev/null | ${pkgs.sd}/bin/sd '^[^-]*-' ''')
+        NIX_EXPORT_FILENAME="''${NIX_EXPORT_FILENAME:-"nixos-system-closure"}.nix-export"
+
         ${
-          inputs.self.packages.${system}.list-all-nix-store-items
-        }/bin/list-all-nix-store-items "$NIX_FILE_LIST"
+          inputs.self.packages.${system}.list-all-nix-closure-components
+        }/bin/list-all-nix-closure-components "$NIX_FILE_LIST" "$NIX_CLOSURE" 1
         # `ARG_MAX` may be a limiting factor for this, but for now, it seems to be okay
-        ${pkgs.nix}/bin/nix-store --export $(cat "$NIX_FILE_LIST") | ${pkgs.restic}/bin/restic backup --stdin --stdin-filename="nixos-system-closure-complete.nix-export" --host="$RESTIC_HOSTNAME"
+        ${pkgs.nix}/bin/nix-store --export $(cat "$NIX_FILE_LIST") | ${pkgs.restic}/bin/restic backup --stdin --stdin-filename="$NIX_EXPORT_FILENAME" --host="$RESTIC_HOSTNAME"
 
         # Directories to Backup
         declare -a BACKUP_SPECS=(

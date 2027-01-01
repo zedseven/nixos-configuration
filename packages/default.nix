@@ -19,7 +19,7 @@
         dmenu = callPackage ./suckless/dmenu {};
         dwm = callPackage ./suckless/dwm {};
         lavalink = callPackage ./lavalink.nix {};
-        list-all-nix-store-items = callPackage ./list-all-nix-store-items.nix {};
+        list-all-nix-closure-components = callPackage ./list-all-nix-closure-components.nix {};
         luks-keyfile-raw-block-device-fix = callPackage ./luks-keyfile-raw-block-device-fix.nix {};
         minecraft-server-fabric = callPackage ./minecraft-server-fabric {
           inherit minecraft-server-vanilla;
