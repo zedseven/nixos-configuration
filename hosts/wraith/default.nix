@@ -162,14 +162,6 @@ in {
     zfs.enable = true;
   };
 
-  virtualisation.virtualbox.host = {
-    enable = true;
-    enableExtensionPack = true;
-  };
-  users.users.${userInfo.username}.extraGroups = [
-    "vboxusers"
-  ];
-
   catppuccin.accent = lib.mkForce "mauve";
 
   networking = {
